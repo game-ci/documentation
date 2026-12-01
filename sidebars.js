@@ -444,6 +444,11 @@ module.exports = {
             },
             {
               type: 'doc',
+              id: 'github-orchestrator/advanced-topics/hot-runner-worker-preview',
+              label: 'Unity Editor Worker Preview',
+            },
+            {
+              type: 'doc',
               id: 'github-orchestrator/advanced-topics/large-projects',
               label: 'Large Projects',
             },

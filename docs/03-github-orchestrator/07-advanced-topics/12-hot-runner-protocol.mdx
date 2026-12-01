@@ -13,6 +13,12 @@ This is an advanced Orchestrator capability. For normal CLI usage, start with th
 [GameCI CLI](/docs/cli). Use this page when you are designing persistent runner infrastructure,
 custom game tooling, or provider integrations.
 
+:::info Current implementation status
+
+This page describes the intended streaming-runner architecture and protocol direction. The current [Unity Editor Hot Runner Worker preview](hot-runner-worker-preview) is a separate local-evaluation tool: it does not implement this protocol, register with Orchestrator, or provide workspace synchronization and artifact transfer.
+
+:::
+
 ## Why This Exists
 
 Traditional providers are optimized for reliable cold starts:
