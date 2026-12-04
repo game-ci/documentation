@@ -1,0 +1,19 @@
+---
+title: Supported Engines
+---
+
+Choose your engine to see how GameCI detects your project, which tools you
+need, and what you can run locally or in CI.
+
+| Engine                                                 | How GameCI detects it                | What you can automate                                                     |
+| ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------- |
+| [Unity](./02-build.mdx#unity-commands)                 | `ProjectSettings/ProjectVersion.txt` | Build players, run Unity tests, and manage editor licensing.              |
+| [Godot](./02-build.mdx#godot-commands)                 | `project.godot`                      | Import projects and export builds with Godot CI images.                   |
+| [Unreal Engine](./02-build.mdx#unreal-engine-commands) | `.uproject`                          | Package projects with Unreal Automation Tool in a licensed image.         |
+| [Roblox](./02-build.mdx#roblox-commands)               | Rojo `default.project.json`          | Build places, validate Luau, and publish and test with Roblox Open Cloud. |
+| [Bevy](./05-configuration-and-plugins.mdx)             | A `bevy` dependency in `Cargo.toml`  | Build and test with Cargo through the bundled Bevy plugin.                |
+
+Install the [GameCI CLI](./index.mdx) and follow the setup for your engine.
+Use `--engine` to select an engine when your repository contains multiple
+project types. Additional engines can be added through
+[GameCI plugins](./05-configuration-and-plugins.mdx).

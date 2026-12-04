@@ -103,15 +103,7 @@ The CLI has a small core and loads engine, command, and provider behavior throug
 | `game-ci orchestrate` | Schedule an engine job through a provider plugin.                  |
 | `game-ci config open` | Open the local GameCI configuration folder.                        |
 
-The built-in plugins provide:
-
-| Engine | Detection signal                     | Built-in command surface | Notes                                                              |
-| ------ | ------------------------------------ | ------------------------ | ------------------------------------------------------------------ |
-| Unity  | `ProjectSettings/ProjectVersion.txt` | Engine command options   | Supports custom static methods through `--build-method`.           |
-| Godot  | Godot project files                  | Engine command options   | Uses `barichello/godot-ci` by default.                             |
-| Unreal | `.uproject` files                    | Engine command options   | Requires a licensed Unreal-capable Docker image.                   |
-| Bevy   | `bevy` dependency in `Cargo.toml`    | Engine command options   | A regular Cargo dependency, not a separate build tool.             |
-| Other  | Plugin-defined                       | Plugin-defined commands  | Plugins can add build, test, provider, or custom command behavior. |
+See [Supported Engines](./supported-engines.mdx) for the capabilities and setup guide for each engine.
 
 Provider types such as local Docker, local system, AWS, Kubernetes, GitHub Actions dispatch, and
 custom provider executables are registered by provider plugins. The Orchestrator is the built-in,
