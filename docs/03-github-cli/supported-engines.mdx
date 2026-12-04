@@ -1,29 +1,61 @@
 ---
-title: Supported Engines
+title: GameCI for Your Engine
+slug: /engines
 ---
 
-Choose your engine to see how GameCI detects your project, which tools you
-need, and what you can run locally or in CI.
+Give every change a build your team can try. Start with a command on your
+own machine, then run it automatically in CI and share the result with
+teammates and playtesters. Pick your engine to get started.
 
-| Engine                                                 | How GameCI detects it                | What you can automate                                                     |
-| ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------- |
-| [Unity](./02-build.mdx#unity-commands)                 | `ProjectSettings/ProjectVersion.txt` | Build players, run Unity tests, and manage editor licensing.              |
-| [Godot](./02-build.mdx#godot-commands)                 | `project.godot`                      | Import projects and export builds with Godot CI images.                   |
-| [Unreal Engine](./02-build.mdx#unreal-engine-commands) | `.uproject`                          | Package projects with Unreal Automation Tool in a licensed image.         |
-| [Roblox](./02-build.mdx#roblox-commands)               | Rojo `default.project.json`          | Build places, validate Luau, and publish and test with Roblox Open Cloud. |
-| [Bevy](./02-build.mdx#bevy-commands)                   | A `bevy` dependency in `Cargo.toml`  | Build and test with Cargo through the bundled Bevy plugin.                |
+## Unity
 
-Install the [GameCI CLI](./index.mdx) and follow the setup for your engine.
-Use `--engine` to select an engine when your repository contains multiple
-project types. Additional engines can be added through
-[GameCI plugins](./05-configuration-and-plugins.mdx).
+Build a player from a Unity project, run Edit Mode and Play Mode tests,
+and keep editor licensing in your workflow. Start by building for one
+platform, then add tests and other targets as your project needs them.
 
-## GitHub Actions examples
+[Build your first Unity player](./02-build.mdx#unity-commands) ·
+[Set up a Unity workflow on GitHub](./06-github-action.mdx)
 
-| Engine        | Workflow example                                                                                                       |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Unity         | [Build and test a Unity project](./06-github-action.mdx)                                                               |
-| Godot         | [Godot export workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/engine-smoke-test.yml)              |
-| Unreal Engine | [Unreal build workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/orchestrator-engine-smoke-test.yml) |
-| Roblox        | [Build and upload a place](./02-build.mdx#build-on-every-pull-request)                                                 |
-| Bevy          | [Build and test after installing Rust](./02-build.mdx#bevy-commands)                                                   |
+## Godot
+
+Get feedback on every change to your Godot project. GameCI can import
+projects in a container and export a build using the same named export
+preset you use in the editor. Start with one target you can hand to a
+playtester.
+
+[Build your first Godot export](./02-build.mdx#godot-commands) ·
+[See Godot run in GitHub Actions](https://github.com/game-ci/cli/blob/main/.github/workflows/engine-smoke-test.yml)
+
+## Unreal Engine
+
+Package an Unreal project with Automation Tool and a container image
+your team can access. Start with one build target, then run the same job
+on a runner with enough disk space for your Unreal image and project.
+
+[Package your first Unreal build](./02-build.mdx#unreal-engine-commands) ·
+[See the Unreal CI jobs and image setup](https://github.com/game-ci/cli/blob/main/.github/workflows/orchestrator-engine-smoke-test.yml)
+
+## Roblox
+
+Turn a Rojo project into a place you can open in Studio. Start by
+building a downloadable place on each pull request, then add Luau checks
+or test a build in a private Roblox experience before you publish.
+
+[Build your first Roblox place](./02-build.mdx#build-your-first-place) ·
+[Build a place in GitHub Actions](./02-build.mdx#build-on-every-pull-request)
+
+## Bevy
+
+Build and test your Rust game with the Cargo toolchain you already use.
+GameCI detects Bevy in your Cargo manifest and gives your game the same
+build and test commands as the other engines.
+
+[Build and test your first Bevy project locally or in CI](./02-build.mdx#bevy-commands)
+
+## Add GameCI to your project
+
+[Install the GameCI CLI](./index.mdx) to run the examples from your
+terminal. For shared builds, use the same commands in your CI workflow.
+See [Orchestrate](./03-remote-builds.mdx) when you are ready to run jobs
+on separate build infrastructure, or see
+[GameCI plugins](./05-configuration-and-plugins.mdx) to extend the CLI.
