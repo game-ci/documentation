@@ -32,6 +32,10 @@ files use the parsed camelCase option names, for example `targetPlatform`.
 
 ## Unity Commands
 
+Install GameCI and Docker, then configure [Unity licensing](../03-github/02-activation.mdx)
+for your runner. Start from the folder containing `ProjectSettings/ProjectVersion.txt`
+or pass that project's directory to GameCI.
+
 ```bash
 game-ci build ./my-unity-project \
   --target-platform StandaloneLinux64 \
@@ -139,7 +143,9 @@ Android options:
 
 ## Godot Commands
 
-Godot builds use a Docker image by default.
+Install GameCI and Docker, then point GameCI at the folder containing
+`project.godot`. For an export, commit `export_presets.cfg` with a preset
+that matches the command. Godot builds use a Docker image by default.
 
 ```bash
 game-ci build ./my-godot-project \
@@ -170,7 +176,9 @@ image size the way there is for Unreal.
 
 ## Unreal Engine Commands
 
-Unreal Engine builds require a Docker image that you are licensed to use.
+Install GameCI and Docker, then sign in to a container registry that hosts
+an Unreal Engine image you are licensed to use. Verify that you can pull
+the image from the same runner that will build your project.
 
 ```bash
 game-ci build ./MyProject.uproject \
@@ -318,6 +326,22 @@ actions under `actions/roblox-build`, `actions/roblox-validate`,
 `actions/roblox-publish`, and `actions/roblox-test`. See
 [Roblox Luau Execution](https://create.roblox.com/docs/cloud/reference/features/luau-execution)
 for details on running tests in Roblox.
+
+## Bevy Commands
+
+Install GameCI and the Rust toolchain. Run these commands in a project
+whose `Cargo.toml` lists Bevy as a dependency. GameCI invokes Cargo and
+writes release binaries under `target/release` by default.
+
+```sh
+game-ci build . --engine bevy
+game-ci test . --engine bevy
+```
+
+In CI, install your project's Rust toolchain and any system libraries your
+Bevy features require, then run the same commands. See the
+[Bevy plugin examples](https://github.com/game-ci/cli/tree/main/plugins/bevy)
+for target triples, features, and copying the build to an artifact directory.
 
 ## Test Command
 
