@@ -213,11 +213,24 @@ for self-hosted and cloud provider options beyond plain GitHub-hosted runners.
 
 ## Roblox Commands
 
-If you make Roblox experiences and keep your project files in Git with Rojo,
-GameCI can build a place every time you open a pull request. Download the
-resulting `.rbxl` file from GitHub Actions and open it in Roblox Studio to
-playtest your changes. The build does not update the experience your players
-see on Roblox.
+If you make experiences in Roblox Studio, start by automating one thing:
+building a copy of your place that you can open in Studio. Once that works,
+GitHub can build a fresh copy whenever someone proposes a change. Your
+published experience stays as it is until you run a publish step.
+
+| If you want to…                                | Start here                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| Build a place on your own computer             | [Build your first place](#build-your-first-place)                     |
+| Give collaborators a downloadable build to try | [Build on every pull request](#build-on-every-pull-request)           |
+| Check a place on Roblox before releasing it    | [Publish and test a private place](#publish-and-test-a-private-place) |
+
+**Git** keeps a history of your project files, and **GitHub** stores a copy
+your team can share. **Rojo** assembles those files into a Roblox place using
+`default.project.json`, which maps files and folders to objects in Studio.
+**GameCI** runs the build from your terminal through its command line
+interface (CLI), or from **GitHub Actions** when you want it to run
+automatically. Running checks automatically as changes come in is called
+continuous integration (CI).
 
 ### Build your first place
 
@@ -239,8 +252,20 @@ GameCI can detect `default.project.json` automatically. Pass a named
 ### Build on every pull request
 
 This GitHub Actions workflow assumes your repository has a `rokit.toml` that
-pins Rojo. Save it as `.github/workflows/roblox.yml`. After a run succeeds,
-download **roblox-place** from its **Artifacts** section.
+pins Rojo. If you already have a manifest, keep your existing tool versions.
+Otherwise, save this example as `rokit.toml` next to `default.project.json`:
+
+```toml
+[tools]
+rojo = "rojo-rbx/rojo@7.5.1"
+```
+
+Save the workflow as `.github/workflows/roblox.yml` in the same repository.
+Push your changes to GitHub and open a pull request, which is a request to
+merge your changes into another branch. On GitHub, open the **Actions** tab,
+select the run, and download **roblox-place** under **Artifacts**. Unzip it
+and open `place.rbxl` in Studio. If your project uses Wally, pin it in
+`rokit.toml` and add `wally install` before the build step.
 
 ```yaml
 name: Build Roblox place
