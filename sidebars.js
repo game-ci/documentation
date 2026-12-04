@@ -3,6 +3,7 @@
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 module.exports = {
   defaultSidebar: [
+    { type: 'doc', id: 'github-cli/supported-engines', label: 'GameCI for Your Engine' },
     'index',
     { type: 'doc', id: 'getting-started/index', label: 'Getting started' },
     {
@@ -12,7 +13,6 @@ module.exports = {
       collapsed: true,
       link: { type: 'doc', id: 'github-cli/index' },
       items: [
-        { type: 'doc', id: 'github-cli/supported-engines', label: 'Supported Engines' },
         { type: 'doc', id: 'github-cli/build', label: 'Engine Commands' },
         { type: 'doc', id: 'github-cli/remote-builds', label: 'Orchestrate' },
         {
