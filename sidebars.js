@@ -13,7 +13,6 @@ module.exports = {
       link: { type: 'doc', id: 'github-cli/index' },
       items: [
         { type: 'doc', id: 'github-cli/build', label: 'Engine Commands' },
-        { type: 'doc', id: 'github-cli/roblox', label: 'Roblox' },
         { type: 'doc', id: 'github-cli/remote-builds', label: 'Orchestrate' },
         {
           type: 'doc',

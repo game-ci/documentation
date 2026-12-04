@@ -24,7 +24,7 @@ game-ci test [projectPath] [options]
 ```
 
 The CLI detects the engine before registering the final command options. Built-in detection covers
-Unity, Godot, and Unreal Engine projects. Plugins can add more engines, test commands, custom
+Unity, Godot, Unreal Engine, and Roblox projects. Plugins can add more engines, test commands, custom
 commands, and command-specific options.
 
 You can pass options in kebab-case on the command line, for example `--target-platform`. Config
@@ -210,6 +210,89 @@ runner** with local image caching (so you're not re-pulling the image every run)
 default choice. [unrealcontainers](https://unrealcontainers.com) is a good resource for building and
 sizing your own image. See [Orchestrator's provider docs](/docs/github-orchestrator/providers/overview)
 for self-hosted and cloud provider options beyond plain GitHub-hosted runners.
+
+## Roblox Commands
+
+If you make Roblox experiences and keep your project files in Git with Rojo,
+GameCI can build a place every time you open a pull request. Download the
+resulting `.rbxl` file from GitHub Actions and open it in Roblox Studio to
+playtest your changes. The build does not update the experience your players
+see on Roblox.
+
+### Build your first place
+
+1. Start in the folder containing your Rojo `default.project.json`. If your
+   experience only exists in Studio today, start with Roblox's
+   [file-based workflow guide](https://create.roblox.com/docs/projects/file-based-workflows).
+2. Install [GameCI](./index.mdx) and [Rojo](https://rojo.space/docs/v7/getting-started/installation/).
+   If your repository pins tools in `rokit.toml`, run `rokit install`. If it uses
+   Wally, run `wally install` to restore dependencies.
+3. Build the place and open `build/place.rbxl` in Studio.
+
+```sh
+game-ci build . --engine roblox --output-path build/place.rbxl
+```
+
+GameCI can detect `default.project.json` automatically. Pass a named
+`*.project.json` file for an experience with multiple Rojo projects.
+
+### Build on every pull request
+
+This GitHub Actions workflow assumes your repository has a `rokit.toml` that
+pins Rojo. Save it as `.github/workflows/roblox.yml`. After a run succeeds,
+download **roblox-place** from its **Artifacts** section.
+
+```yaml
+name: Build Roblox place
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CompeyDev/setup-rokit@v0.1.2
+      - run: curl -fsSL https://raw.githubusercontent.com/game-ci/cli/main/install.sh | sh
+      - run: echo "$HOME/.game-ci/bin" >> "$GITHUB_PATH"
+      - run: game-ci build . --engine roblox --output-path build/place.rbxl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roblox-place
+          path: build/place.rbxl
+```
+
+If you also pin StyLua and Selene, add `game-ci validate . --engine roblox`
+before the build to check formatting and lint scripts. For Selene, use
+`std = "roblox"` in `selene.toml`.
+
+### Publish and test a private place
+
+Once the build works, you can use Roblox Open Cloud to publish its artifact
+to a private test place and run a Luau smoke test there. Set
+`ROBLOX_API_KEY` as a secret with permission to publish and execute Luau in
+the test experience. Use that experience's universe ID and place ID.
+
+```sh
+game-ci deploy roblox build/place.rbxl --universe-id "$UNIVERSE" --place-id "$PLACE" --publish-result build/publish.json
+VERSION=$(jq -er '.versionNumber' build/publish.json)
+game-ci test --engine roblox --universe-id "$UNIVERSE" --place-id "$PLACE" \
+  --place-version "$VERSION" --script-file tests/smoke.luau \
+  --report-path build/roblox-tests.json --junit-path build/roblox-tests.xml
+```
+
+Use `assert` or `error` in `tests/smoke.luau` to fail CI when a check fails.
+For a production release, publish the same artifact from a separate approved
+job. For a multi-place experience, keep one project file, artifact, and
+target place ID per matrix entry. To roll back, publish the previous
+successful artifact to that place.
+
+The [example workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/roblox-example.yml)
+shows how to upload test reports. The CLI repository also exposes composite
+actions under `actions/roblox-build`, `actions/roblox-validate`,
+`actions/roblox-publish`, and `actions/roblox-test`. See
+[Roblox Luau Execution](https://create.roblox.com/docs/cloud/reference/features/luau-execution)
+for details on running tests in Roblox.
 
 ## Test Command
 
