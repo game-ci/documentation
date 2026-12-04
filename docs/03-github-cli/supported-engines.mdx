@@ -1,0 +1,29 @@
+---
+title: Supported Engines
+---
+
+Choose your engine to see how GameCI detects your project, which tools you
+need, and what you can run locally or in CI.
+
+| Engine                                                 | How GameCI detects it                | What you can automate                                                     |
+| ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------- |
+| [Unity](./02-build.mdx#unity-commands)                 | `ProjectSettings/ProjectVersion.txt` | Build players, run Unity tests, and manage editor licensing.              |
+| [Godot](./02-build.mdx#godot-commands)                 | `project.godot`                      | Import projects and export builds with Godot CI images.                   |
+| [Unreal Engine](./02-build.mdx#unreal-engine-commands) | `.uproject`                          | Package projects with Unreal Automation Tool in a licensed image.         |
+| [Roblox](./02-build.mdx#roblox-commands)               | Rojo `default.project.json`          | Build places, validate Luau, and publish and test with Roblox Open Cloud. |
+| [Bevy](./02-build.mdx#bevy-commands)                   | A `bevy` dependency in `Cargo.toml`  | Build and test with Cargo through the bundled Bevy plugin.                |
+
+Install the [GameCI CLI](./index.mdx) and follow the setup for your engine.
+Use `--engine` to select an engine when your repository contains multiple
+project types. Additional engines can be added through
+[GameCI plugins](./05-configuration-and-plugins.mdx).
+
+## GitHub Actions examples
+
+| Engine        | Workflow example                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Unity         | [Build and test a Unity project](./06-github-action.mdx)                                                               |
+| Godot         | [Godot export workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/engine-smoke-test.yml)              |
+| Unreal Engine | [Unreal build workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/orchestrator-engine-smoke-test.yml) |
+| Roblox        | [Build and upload a place](./02-build.mdx#build-on-every-pull-request)                                                 |
+| Bevy          | [Build and test after installing Rust](./02-build.mdx#bevy-commands)                                                   |

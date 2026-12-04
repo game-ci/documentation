@@ -24,13 +24,17 @@ game-ci test [projectPath] [options]
 ```
 
 The CLI detects the engine before registering the final command options. Built-in detection covers
-Unity, Godot, and Unreal Engine projects. Plugins can add more engines, test commands, custom
+Unity, Godot, Unreal Engine, and Roblox projects. Plugins can add more engines, test commands, custom
 commands, and command-specific options.
 
 You can pass options in kebab-case on the command line, for example `--target-platform`. Config
 files use the parsed camelCase option names, for example `targetPlatform`.
 
 ## Unity Commands
+
+Install GameCI and Docker, then configure [Unity licensing](../03-github/02-activation.mdx)
+for your runner. Start from the folder containing `ProjectSettings/ProjectVersion.txt`
+or pass that project's directory to GameCI.
 
 ```bash
 game-ci build ./my-unity-project \
@@ -139,7 +143,9 @@ Android options:
 
 ## Godot Commands
 
-Godot builds use a Docker image by default.
+Install GameCI and Docker, then point GameCI at the folder containing
+`project.godot`. For an export, commit `export_presets.cfg` with a preset
+that matches the command. Godot builds use a Docker image by default.
 
 ```bash
 game-ci build ./my-godot-project \
@@ -170,7 +176,9 @@ image size the way there is for Unreal.
 
 ## Unreal Engine Commands
 
-Unreal Engine builds require a Docker image that you are licensed to use.
+Install GameCI and Docker, then sign in to a container registry that hosts
+an Unreal Engine image you are licensed to use. Verify that you can pull
+the image from the same runner that will build your project.
 
 ```bash
 game-ci build ./MyProject.uproject \
@@ -210,6 +218,130 @@ runner** with local image caching (so you're not re-pulling the image every run)
 default choice. [unrealcontainers](https://unrealcontainers.com) is a good resource for building and
 sizing your own image. See [Orchestrator's provider docs](/docs/github-orchestrator/providers/overview)
 for self-hosted and cloud provider options beyond plain GitHub-hosted runners.
+
+## Roblox Commands
+
+If you make experiences in Roblox Studio, start by automating one thing:
+building a copy of your place that you can open in Studio. Once that works,
+GitHub can build a fresh copy whenever someone proposes a change. Your
+published experience stays as it is until you run a publish step.
+
+| If you want to…                                | Start here                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| Build a place on your own computer             | [Build your first place](#build-your-first-place)                     |
+| Give collaborators a downloadable build to try | [Build on every pull request](#build-on-every-pull-request)           |
+| Check a place on Roblox before releasing it    | [Publish and test a private place](#publish-and-test-a-private-place) |
+
+**Git** keeps a history of your project files, and **GitHub** stores a copy
+your team can share. **Rojo** assembles those files into a Roblox place using
+`default.project.json`, which maps files and folders to objects in Studio.
+**GameCI** runs the build from your terminal through its command line
+interface (CLI), or from **GitHub Actions** when you want it to run
+automatically. Running checks automatically as changes come in is called
+continuous integration (CI).
+
+### Build your first place
+
+1. Start in the folder containing your Rojo `default.project.json`. If your
+   experience only exists in Studio today, start with Roblox's
+   [file-based workflow guide](https://create.roblox.com/docs/projects/file-based-workflows).
+2. Install [GameCI](./index.mdx) and [Rojo](https://rojo.space/docs/v7/getting-started/installation/).
+   If your repository pins tools in `rokit.toml`, run `rokit install`. If it uses
+   Wally, run `wally install` to restore dependencies.
+3. Build the place and open `build/place.rbxl` in Studio.
+
+```sh
+game-ci build . --engine roblox --output-path build/place.rbxl
+```
+
+GameCI can detect `default.project.json` automatically. Pass a named
+`*.project.json` file for an experience with multiple Rojo projects.
+
+### Build on every pull request
+
+This GitHub Actions workflow assumes your repository has a `rokit.toml` that
+pins Rojo. If you already have a manifest, keep your existing tool versions.
+Otherwise, save this example as `rokit.toml` next to `default.project.json`:
+
+```toml
+[tools]
+rojo = "rojo-rbx/rojo@7.5.1"
+```
+
+Save the workflow as `.github/workflows/roblox.yml` in the same repository.
+Push your changes to GitHub and open a pull request, which is a request to
+merge your changes into another branch. On GitHub, open the **Actions** tab,
+select the run, and download **roblox-place** under **Artifacts**. Unzip it
+and open `place.rbxl` in Studio. If your project uses Wally, pin it in
+`rokit.toml` and add `wally install` before the build step.
+
+```yaml
+name: Build Roblox place
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CompeyDev/setup-rokit@v0.1.2
+      - run: curl -fsSL https://raw.githubusercontent.com/game-ci/cli/main/install.sh | sh
+      - run: echo "$HOME/.game-ci/bin" >> "$GITHUB_PATH"
+      - run: game-ci build . --engine roblox --output-path build/place.rbxl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roblox-place
+          path: build/place.rbxl
+```
+
+If you also pin StyLua and Selene, add `game-ci validate . --engine roblox`
+before the build to check formatting and lint scripts. For Selene, use
+`std = "roblox"` in `selene.toml`.
+
+### Publish and test a private place
+
+Once the build works, you can use Roblox Open Cloud to publish its artifact
+to a private test place and run a Luau smoke test there. Set
+`ROBLOX_API_KEY` as a secret with permission to publish and execute Luau in
+the test experience. Use that experience's universe ID and place ID.
+
+```sh
+game-ci deploy roblox build/place.rbxl --universe-id "$UNIVERSE" --place-id "$PLACE" --publish-result build/publish.json
+VERSION=$(jq -er '.versionNumber' build/publish.json)
+game-ci test --engine roblox --universe-id "$UNIVERSE" --place-id "$PLACE" \
+  --place-version "$VERSION" --script-file tests/smoke.luau \
+  --report-path build/roblox-tests.json --junit-path build/roblox-tests.xml
+```
+
+Use `assert` or `error` in `tests/smoke.luau` to fail CI when a check fails.
+For a production release, publish the same artifact from a separate approved
+job. For a multi-place experience, keep one project file, artifact, and
+target place ID per matrix entry. To roll back, publish the previous
+successful artifact to that place.
+
+The [example workflow](https://github.com/game-ci/cli/blob/main/.github/workflows/roblox-example.yml)
+shows how to upload test reports. The CLI repository also exposes composite
+actions under `actions/roblox-build`, `actions/roblox-validate`,
+`actions/roblox-publish`, and `actions/roblox-test`. See
+[Roblox Luau Execution](https://create.roblox.com/docs/cloud/reference/features/luau-execution)
+for details on running tests in Roblox.
+
+## Bevy Commands
+
+Install GameCI and the Rust toolchain. Run these commands in a project
+whose `Cargo.toml` lists Bevy as a dependency. GameCI invokes Cargo and
+writes release binaries under `target/release` by default.
+
+```sh
+game-ci build . --engine bevy
+game-ci test . --engine bevy
+```
+
+In CI, install your project's Rust toolchain and any system libraries your
+Bevy features require, then run the same commands. See the
+[Bevy plugin examples](https://github.com/game-ci/cli/tree/main/plugins/bevy)
+for target triples, features, and copying the build to an artifact directory.
 
 ## Test Command
 
