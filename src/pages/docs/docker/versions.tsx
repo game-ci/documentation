@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
-import Versions from '@site/src/components/docs/versions/versions';
 import Section from '@site/src/components/pages/home/section/section';
+
+const VersionsApp = lazy(() => import('@site/src/components/docs/versions/versions-app'));
+
+const loading = <p>Fetching versions...</p>;
 
 export default function VersionsPage(): React.JSX.Element {
   return (
@@ -12,7 +15,13 @@ export default function VersionsPage(): React.JSX.Element {
     >
       <main style={{ minHeight: '100vh' }}>
         <Section className="!min-h-screen !justify-start">
-          <BrowserOnly fallback={<div>Loading...</div>}>{() => <Versions />}</BrowserOnly>
+          <BrowserOnly fallback={loading}>
+            {() => (
+              <Suspense fallback={loading}>
+                <VersionsApp />
+              </Suspense>
+            )}
+          </BrowserOnly>
         </Section>
       </main>
     </Layout>
