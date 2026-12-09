@@ -1,3 +1,7 @@
+---
+description: 'Complete workflow examples for running Unity builds on Kubernetes with Orchestrator, ready to copy into your project.'
+---
+
 # Kubernetes Examples
 
 Complete workflow examples for running Unity builds on Kubernetes via Orchestrator.
@@ -181,15 +185,15 @@ Store the output as a GitHub Actions secret named `KUBE_CONFIG`.
 - **Keep the cluster running.** Cold-starting a Kubernetes cluster is slow. If you need auto-scaling
   to zero, consider Google Cloud Kubernetes Autopilot.
 - **Cloud storage required.** Kubernetes requires cloud storage for
-  [caching](../../advanced-topics/caching). S3 is built-in, or use rclone for other backends.
+  [caching](../../07-advanced-topics/01-caching.mdx). S3 is built-in, or use rclone for other backends.
 - **Volume size matters.** Unity projects can be large. Start with `10Gi` and increase if builds
   fail with disk space errors.
 
 ## Next Steps
 
-- [Kubernetes Provider Reference](../../providers/kubernetes) - full setup and parameters
-- [Caching](../../advanced-topics/caching) - S3 and rclone caching strategies
-- [Retained Workspaces](../../advanced-topics/caching#retained-workspaces) - persistent build
+- [Kubernetes Provider Reference](../../05-providers/03-kubernetes.mdx) - full setup and parameters
+- [Caching](../../07-advanced-topics/01-caching.mdx) - S3 and rclone caching strategies
+- [Retained Workspaces](../../07-advanced-topics/01-caching.mdx#retained-workspaces) - persistent build
   environments
-- [Container Hooks](../../advanced-topics/hooks/built-in-hooks) - S3, rclone, Steam hooks
-- [API Reference](../../api-reference) - full parameter list
+- [Container Hooks](../../07-advanced-topics/05-hooks/05-built-in-hooks.mdx) - S3, rclone, Steam hooks
+- [API Reference](../../05-api-reference.mdx) - full parameter list

@@ -1,3 +1,7 @@
+---
+description: 'Orchestrator runs work as jobs: containerised or local tasks on the provider you choose. Learn how jobs are defined, run and tracked.'
+---
+
 # Orchestrator Jobs
 
 Orchestrator executes work as **jobs** - containerized or local tasks that run on your chosen
@@ -100,7 +104,7 @@ fully custom pipelines that still benefit from Orchestrator's cloud infrastructu
     gitPrivateToken: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-See [Custom Jobs](advanced-topics/build-services#custom-jobs) for the full reference.
+See [Custom Jobs](./07-advanced-topics/10-build-services.mdx#custom-jobs) for the full reference.
 
 ### Async Jobs
 
@@ -131,8 +135,8 @@ The `remote-cli-pre-build` phase handles:
 - Git LFS pull
 - Cache restoration (Library folder, LFS objects)
 - Retained workspace setup
-- Submodule initialization (if using [submodule profiles](advanced-topics/build-services))
-- Custom LFS agent configuration (e.g., [elastic-git-storage](advanced-topics/lfs-agents))
+- Submodule initialization (if using [submodule profiles](./07-advanced-topics/10-build-services.mdx))
+- Custom LFS agent configuration (e.g., [elastic-git-storage](./07-advanced-topics/10-lfs-agents.mdx))
 
 You can inject additional pre-build steps:
 
@@ -166,8 +170,8 @@ You can inject additional post-build steps:
 
 ### Hooks
 
-For more granular control, use [container hooks](advanced-topics/hooks/container-hooks) or
-[command hooks](advanced-topics/hooks/command-hooks) to inject steps at specific points in the build
+For more granular control, use [container hooks](./07-advanced-topics/05-hooks/04-container-hooks.mdx) or
+[command hooks](./07-advanced-topics/05-hooks/03-command-hooks.mdx) to inject steps at specific points in the build
 lifecycle.
 
 ## Job Execution by Provider
@@ -184,7 +188,7 @@ Each provider runs jobs differently:
 
 ## Next Steps
 
-- [Custom Jobs](advanced-topics/build-services#custom-jobs) - Full reference for custom job
+- [Custom Jobs](./07-advanced-topics/10-build-services.mdx#custom-jobs) - Full reference for custom job
   definitions
-- [Hooks](advanced-topics/hooks/container-hooks) - Inject steps at specific lifecycle points
-- [Architecture](advanced-topics/architecture) - Deep dive into internal components
+- [Hooks](./07-advanced-topics/05-hooks/04-container-hooks.mdx) - Inject steps at specific lifecycle points
+- [Architecture](./07-advanced-topics/09-architecture.mdx) - Deep dive into internal components

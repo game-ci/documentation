@@ -73,7 +73,7 @@ const ContributorAvatar = ({ member }: { member: OpenCollectiveMember }) => (
         </div>
       )}
     </div>
-    <span className="text-[10px] leading-tight text-brand-text-light/60 dark:text-brand-text-dark/60 text-center truncate w-full">
+    <span className="text-[10px] leading-tight text-brand-text-light/75 dark:text-brand-text-dark/60 text-center truncate w-full">
       {member.name}
     </span>
     <span className="text-[10px] font-semibold text-primary-light dark:text-primary-dark">
@@ -87,7 +87,7 @@ const ContributorGrid = () => {
 
   if (loading) {
     return (
-      <p className="text-sm text-brand-text-light/40 dark:text-brand-text-dark/40">
+      <p className="text-sm text-brand-text-light/75 dark:text-brand-text-dark/75">
         Loading sponsors…
       </p>
     );
@@ -102,7 +102,7 @@ const ContributorGrid = () => {
 
   return (
     <div className="w-full max-w-4xl" data-testid="sponsors-grid">
-      <p className="text-sm text-brand-text-light/60 dark:text-brand-text-dark/60 mb-4">
+      <p className="text-sm text-brand-text-light/75 dark:text-brand-text-dark/60 mb-4">
         {formatCurrency(total)} raised from {contributors.length} contributors
       </p>
       <div className="flex flex-wrap justify-center gap-4">
@@ -151,7 +151,7 @@ const DonateCtaSection = () => (
           </a>
         </div>
 
-        <p className="text-sm text-brand-text-light/60 dark:text-brand-text-dark/60 mb-8">
+        <p className="text-sm text-brand-text-light/75 dark:text-brand-text-dark/60 mb-8">
           Every dollar goes directly to development time via OpenCollective.
         </p>
 

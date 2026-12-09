@@ -1,4 +1,5 @@
 ---
+description: 'Build your Unity project for any target platform in GitHub Actions with the unity-builder action. Covers every input with examples.'
 toc_max_heading_level: 4
 ---
 
@@ -12,7 +13,7 @@ Unity projects for different platforms.
 
 ## Basic setup
 
-#### Credentials
+### Credentials
 
 Make sure you have set up these variables in the [activation step](/docs/github/activation):
 
@@ -26,11 +27,11 @@ only).
 **GameCI does not acquire nor store your Unity email or password. They are required for reactivating
 the license during build and test steps.**
 
-#### Workflow file setup
+### Workflow file setup
 
 Create or edit the file called `.github/workflows/main.yml` and add a job to it.
 
-#### Personal license
+### Personal license
 
 Personal licenses require a one-time manual activation step.
 
@@ -49,7 +50,7 @@ Then, define the build step as follows:
     targetPlatform: WebGL
 ```
 
-#### Professional license
+### Professional license
 
 Make sure you have set up these variables in the activation step:
 
@@ -176,7 +177,7 @@ you set under `with:` always takes precedence over the matching environment vari
 `GAME_CI_*` only fills in what you left unset. See
 [setting any option with an environment variable](/docs/troubleshooting/common-issues#setting-any-option-with-an-environment-variable).
 
-#### targetPlatform
+### targetPlatform
 
 Platform that the build should target.
 
@@ -201,7 +202,7 @@ uses the runner OS, target platform, Unity version, and project configuration to
 appropriate editor image/module. If a target's required toolchain is unavailable on the chosen
 runner, move that matrix entry to a compatible OS.
 
-#### unityVersion
+### unityVersion
 
 Version of Unity to use for building the project. Use "auto" to get from your
 ProjectSettings/ProjectVersion.txt
@@ -218,7 +219,7 @@ part (`2021.3.16` alone will not resolve).
 
 _**required:** `false`_ _**default:** `auto`_
 
-#### customImage
+### customImage
 
 Specific docker image that should be used for building the project.
 
@@ -230,14 +231,14 @@ Specific docker image that should be used for building the project.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### projectPath
+### projectPath
 
 Specify the path to your Unity project to be built. The path should be relative to the root of your
 repository.
 
 _**required:** `false`_ _**default:** `<your repository root>`_
 
-#### buildProfile
+### buildProfile
 
 Provide a path to a build profile. The path should be relative to the root of your Unity project
 (i.e. relative to `projectPath`). See the
@@ -252,13 +253,13 @@ using build profiles.
 
 _**required:** `false`_ _**default:** Unity will do a platform build for the `targetPlatform`._
 
-#### buildName
+### buildName
 
 Name of the build. Also the folder in which the build will be stored within `buildsPath`.
 
 _**required:** `false`_ _**default:** `<build_target>`_
 
-#### buildsPath
+### buildsPath
 
 Path where the builds should be stored.
 
@@ -266,7 +267,7 @@ In this folder a folder will be created for every targetPlatform.
 
 _**required:** `false`_ _**default:** `build`_
 
-#### buildMethod
+### buildMethod
 
 Custom command to run your build.
 
@@ -297,7 +298,7 @@ If you need to pass custom parameters to this build method, see `customParameter
 
 _**required:** `false`_ _**default:** Built-in script that will run a build out of the box._
 
-#### customParameters
+### customParameters
 
 Custom parameters to configure the build.
 
@@ -321,7 +322,7 @@ There are 2 main use cases:
 
 _**required:** `false`_ _**default:** `""`_
 
-#### useHostNetwork
+### useHostNetwork
 
 Initializes Docker using the host network.
 
@@ -331,7 +332,7 @@ Options are: `true`, `false`
 
 _**required:** `false`_ _**default:** `false`_
 
-#### versioning
+### versioning
 
 Configure a specific versioning strategy
 
@@ -343,7 +344,7 @@ Configure a specific versioning strategy
 
 Find the available strategies below:
 
-##### Semantic
+#### Semantic
 
 Versioning out of the box! **(recommended)**
 
@@ -361,7 +362,7 @@ How it works:
 
 No configuration required.
 
-##### Tag
+#### Tag
 
 Generates the version based on the git tag of the latest commit (HEAD). For example `0.17.2` will
 generate the version `0.17.2`. A leading "v" is stripped, so a version of `v1.3.3` will generate a
@@ -369,28 +370,28 @@ version of `1.3.3`. **(advanced users)**
 
 > Compatible with **all platforms**. Does **not** modify your repository.
 
-##### Custom
+#### Custom
 
 Allows specifying a custom version in the `version` field. **(advanced users)**
 
 > This strategy is useful when your project or pipeline has some kind of orchestration that
 > determines the versions.
 
-##### None
+#### None
 
 No version will be set by Builder. **(not recommended)**
 
 > Not recommended unless you generate a new version in a pre-commit hook. Manually setting versions
 > is error-prone.
 
-#### androidVersionCode
+### androidVersionCode
 
 Configure the android `versionCode`.
 
 When not specified, the version code is generated from the version using the
 `major * 1000000 + minor * 1000 + patch` scheme;
 
-#### androidExportType
+### androidExportType
 
 Set this flag to `androidPackage` to build an apk, `androidAppBundle` for an aab, or
 `androidStudioProject` to build an Android Studio Project.
@@ -412,7 +413,7 @@ setup.
 
 _**required:** `false`_ _**default:** `androidPackage`_
 
-#### androidKeystoreName
+### androidKeystoreName
 
 Configure the android `keystoreName`. Must be provided if configuring the below keystore options.
 
@@ -422,7 +423,7 @@ default build script overrides the other keystore settings with these keystore o
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidKeystoreBase64
+### androidKeystoreBase64
 
 Configure the base64 contents of the android keystore file. You should get this with
 `base64 $androidKeystoreName`
@@ -435,38 +436,38 @@ It is recommended to use
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidKeystorePass
+### androidKeystorePass
 
 Configure the android `keystorePass`. Recommended to use GitHub Secrets.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidKeyaliasName
+### androidKeyaliasName
 
 Configure the android `keyaliasName`. Recommended to use GitHub Secrets.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidKeyaliasPass
+### androidKeyaliasPass
 
 Configure the android `keyaliasPass`. Recommended to use GitHub Secrets.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidTargetSdkVersion
+### androidTargetSdkVersion
 
 Configure the android target API level. If used, must be one of
 [Unity's AndroidSdkVersions](https://docs.unity3d.com/ScriptReference/AndroidSdkVersions.html).
 
 _**required:** `false`_ _**default:** `""`_
 
-#### androidSymbolType
+### androidSymbolType
 
 Export android symbols alongside the build. Can be set to `none`, `public`, or `debugging`.
 
 _**required:** `false`_ _**default:** `"none"`_
 
-#### sshAgent
+### sshAgent
 
 SSH Agent path to forward to the container.
 
@@ -474,7 +475,7 @@ This is useful if your manifest has a dependency on a private GitHub repo.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### sshPublicKeysDirectoryPath
+### sshPublicKeysDirectoryPath
 
 SSH directory path to mount in the container on `~/.ssh`. Must be used with `sshAgent`.
 
@@ -486,7 +487,7 @@ use multiple SSH deploy keys.
 
 _**required:** `false`_ _**default:** ``_
 
-#### gitPrivateToken
+### gitPrivateToken
 
 Github private token to pull from github.
 
@@ -494,7 +495,7 @@ This is useful if your manifest has a dependency on a private GitHub repo.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### runAsHostUser
+### runAsHostUser
 
 Run the container as the host user based on the file permissions of the cloned project that gets
 mounted to the container. This is useful if you are using a self-hosted runner and need the
@@ -519,14 +520,14 @@ fail on any UID/GID the image already has, including `ubuntu`, with
 
 _**required:** `false`_ _**default:** `false`_
 
-#### chownFilesTo
+### chownFilesTo
 
 User and optionally group (user or user:group or uid:gid) to give ownership of the resulting build
 artifacts.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### allowDirtyBuild
+### allowDirtyBuild
 
 Allows the branch of the build to be dirty, and still generate the build.
 
@@ -541,27 +542,27 @@ exceptions where this might be needed. (use with care).
 
 _**required:** `false`_ _**default:** `false`_
 
-#### unityLicensingServer
+### unityLicensingServer
 
 Sets the url to a unity license server for acquiring floating licenses.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### cacheUnityInstallationOnMac
+### cacheUnityInstallationOnMac
 
 Enables caching the Unity Hub and Editor installation for MacOS runners. This can significantly
 reduce project build times if you have enough available cache on Github Actions.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### unityHubVersionOnMac
+### unityHubVersionOnMac
 
 Allows pinning the Unity Hub version used on MacOS runners. Should be of format `Major.Minor.Patch`,
 ie `3.4.0`. An empty string represents the latest available version on homebrew.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### dockerWorkspacePath
+### dockerWorkspacePath
 
 Allows customizing the build path within the container in case there are hardcoded paths generated
 during the build. For example building an IOS XCode project on Linux and moving to a new path on
@@ -575,14 +576,14 @@ to avoid any conflicts.
 
 _**required:** `false`_ _**default:** `"/github/workspace"`_
 
-#### dockerCpuLimit
+### dockerCpuLimit
 
 Number of CPU cores to assign to the Docker container. Defaults to all available cores when no value
 is specified. Can accept fractional values, e.g., 0.5 for half of a CPU core's execution time.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### dockerMemoryLimit
+### dockerMemoryLimit
 
 Amount of memory to assign to the Docker container. Defaults to 95% of total system memory rounded
 down to the nearest megabyte on Linux and 80% on Windows. If the platform is unrecognized, it
@@ -594,7 +595,7 @@ defaults to 75% of total system memory. To manually specify a value, use the for
 
 _**required:** `false`_ _**default:** `""`_
 
-#### dockerShmSize
+### dockerShmSize
 
 Size of `/dev/shm` (shared memory) to assign to the Docker container, using the format
 \<number\>\<unit\> where the unit is `m` or `g`.
@@ -606,7 +607,7 @@ flag entirely and use Docker's own default.
 
 _**required:** `false`_ _**default:** `"1025m"`_
 
-#### dockerEnv
+### dockerEnv
 
 Additional environment variables to set inside the Docker container, one `NAME=value` pair per
 line.
@@ -631,7 +632,7 @@ To pass a Unity editor command line argument instead, use
 
 _**required:** `false`_ _**default:** `""`_
 
-#### unitySettings
+### unitySettings
 
 Unity Editor, Project and Player settings to apply at build time, one directive per line.
 
@@ -658,7 +659,7 @@ Unrecognised directives warn rather than fail; see
 
 _**required:** `false`_ _**default:** `""`_
 
-#### unitySettingsStrict
+### unitySettingsStrict
 
 Fail the build if any [`unitySettings`](#unitysettings) directive cannot be applied, instead of
 warning and continuing.
@@ -669,7 +670,7 @@ building with the wrong settings would be worse than not building at all.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### dockerIsolationMode
+### dockerIsolationMode
 
 Isolation mode to use for the Docker container when running on Windows. Can be one of:
 
@@ -680,7 +681,7 @@ Isolation mode to use for the Docker container when running on Windows. Can be o
 
 _**required:** `false`_ _**default:** `"default"`_
 
-#### containerRegistryRepository
+### containerRegistryRepository
 
 Container registry and repository to pull the image from. Only applicable if `customImage` is not
 set.
@@ -691,7 +692,7 @@ editor version and target platform. Accepts images from other registries too, fo
 
 _**required:** `false`_ _**default:** `"unityci/editor"`_
 
-#### containerRegistryImageVersion
+### containerRegistryImageVersion
 
 Container registry image version. Only applicable if `customImage` is not set.
 
@@ -700,7 +701,7 @@ version numbering for custom built and maintained registries.
 
 _**required:** `false`_ _**default:** `"3"`_
 
-#### skipActivation
+### skipActivation
 
 Skips the activation step. This is useful for Mac self-hosted runners as the Unity process runs on
 the host so activation/deactivation can conflict with parallel running jobs. This should only be
@@ -709,7 +710,7 @@ configuration will result in a failed build due to inactive licenses.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### enableGpu
+### enableGpu
 
 Omits passing the `-nographics` parameter when launching Unity to perform the build. Useful when
 using runners that have GPU available, and your build process utilizes Unity's graphics API during
@@ -717,7 +718,7 @@ build. MacOS only.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### linux64RemoveExecutableExtension
+### linux64RemoveExecutableExtension
 
 When building for `StandaloneLinux64`, removes the default `.x86_64` file extension from the built
 executable. Set to `true` to restore the extensionless output of `v4` and earlier.
@@ -732,7 +733,7 @@ _**required:** `false`_ _**default:** `false`_
 Below are outputs that can be accessed by using `${{ steps.myBuildStep.outputs.outputName }}`, where
 `myBuildStep` is the id of the Builder step, and `outputName` is the name of the output.
 
-#### buildVersion
+### buildVersion
 
 Returns the version that was generated by Builder, following the strategy configured for
 `versioning`.
@@ -743,7 +744,7 @@ Returns the version that was generated by Builder, following the strategy config
 - run: echo 'Project Version: ${{ steps.myBuildStep.outputs.buildVersion }}'
 ```
 
-#### androidVersionCode
+### androidVersionCode
 
 Returns the version code that was generated by Builder for Android builds.
 
@@ -753,7 +754,7 @@ Returns the version code that was generated by Builder for Android builds.
 - run: echo 'Android Version Code: ${{ steps.myBuildStep.outputs.androidVersionCode }}'
 ```
 
-#### engineExitCode
+### engineExitCode
 
 Returns the exit code from the build scripts. This code is 0 if the build was successful. If there
 was an error during activation, the code is from the activation step. If activation is successful,

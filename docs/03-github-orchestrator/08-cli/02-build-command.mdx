@@ -1,4 +1,5 @@
 ---
+description: 'The standalone Orchestrator build command is a shortcut for running a standard Orchestrator-managed Unity build on a remote provider.'
 sidebar_position: 2
 ---
 
@@ -14,7 +15,7 @@ For normal user-facing local builds, tests, and custom Unity methods, use the pu
 provider-backed jobs from the public CLI, use [`game-ci orchestrate`](/docs/cli/remote-builds).
 
 Use standalone `game-ci build` only when you intentionally installed Orchestrator directly and want
-a short command for a standard remote build. Use [`game-ci orchestrate`](orchestrate-command) when
+a short command for a standard remote build. Use [`game-ci orchestrate`](./03-orchestrate-command.mdx) when
 you need local-docker, local-system, custom jobs, hooks, cache helpers, or deeper provider
 debugging.
 
@@ -58,10 +59,10 @@ game-ci build [options]
 
 ## Engine Options
 
-| Flag              | Default   | Description                                                                                                                      |
-| ----------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `--engine`        | `unity`   | Game engine name (`unity`, `godot`, `unreal`, etc.)                                                                              |
-| `--engine-plugin` | _(empty)_ | Engine provider plugin source for custom or overridden engine behavior. See [Engine Plugins](../advanced-topics/engine-plugins). |
+| Flag              | Default   | Description                                                                                                                                |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--engine`        | `unity`   | Game engine name (`unity`, `godot`, `unreal`, etc.)                                                                                        |
+| `--engine-plugin` | _(empty)_ | Engine provider plugin source for custom or overridden engine behavior. See [Engine Plugins](../07-advanced-topics/18-engine-plugins.mdx). |
 
 ### Non-Unity Engine Example
 
@@ -185,6 +186,6 @@ game-ci build \
 
 ## See Also
 
-- [Getting Started](getting-started) - installation and first build
-- [Standalone Orchestrator Command](orchestrate-command) - run work on provider infrastructure
-- [API Reference](../api-reference) - full parameter reference for the GitHub Action
+- [Getting Started](./01-getting-started.mdx) - installation and first build
+- [Standalone Orchestrator Command](./03-orchestrate-command.mdx) - run work on provider infrastructure
+- [API Reference](../05-api-reference.mdx) - full parameter reference for the GitHub Action

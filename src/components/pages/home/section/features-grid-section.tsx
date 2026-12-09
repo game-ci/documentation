@@ -52,10 +52,13 @@ const FeaturesGridSection = () => (
           <FadeIntoView delay={50 + index * 33} className="h-full">
             <div className="h-full bg-background-highlight-light dark:bg-background-highlight-dark border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-lg transition-shadow duration-300">
               <div className="w-12 h-12 rounded-full flex items-center justify-center bg-primary-light/10 dark:bg-primary-dark/10 mb-4">
-                <feature.icon className="w-6 h-6 text-primary-light dark:text-primary-dark" />
+                <feature.icon
+                  aria-hidden
+                  className="w-6 h-6 text-primary-light dark:text-primary-dark"
+                />
               </div>
               <h3 className="text-lg font-bold mb-2">{feature.title}</h3>
-              <p className="text-sm text-brand-text-light/70 dark:text-brand-text-dark/70 m-0">
+              <p className="text-sm text-brand-text-light/75 dark:text-brand-text-dark/70 m-0">
                 {feature.description}
               </p>
             </div>

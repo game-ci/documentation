@@ -79,7 +79,7 @@ const TrustedBySection = () => (
           </a>
         ))}
 
-        <span className="text-lg md:text-xl font-medium text-brand-text-light/60 dark:text-brand-text-dark/60">
+        <span className="text-lg md:text-xl font-medium text-brand-text-light/75 dark:text-brand-text-dark/60">
           + 20,000 more projects
         </span>
       </div>

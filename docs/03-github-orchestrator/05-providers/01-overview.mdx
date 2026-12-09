@@ -1,3 +1,7 @@
+---
+description: 'An overview of the execution backends Orchestrator can target, from cloud services and Kubernetes to Docker and your own machines.'
+---
+
 # Provider Types
 
 Provider types are the execution backends Orchestrator can target. They are not the same thing as
@@ -28,29 +32,29 @@ These providers ship with Orchestrator and are maintained by the Game CI team.
 
 Each provider has its own page with setup instructions:
 
-- [AWS Fargate](aws)
-- [Kubernetes](kubernetes)
-- [Local Docker](local-docker)
-- [Local](local)
+- [AWS Fargate](./02-aws.mdx)
+- [Kubernetes](./03-kubernetes.mdx)
+- [Local Docker](./04-local-docker.mdx)
+- [Local](./05-local.mdx)
 
 ## Dispatch Providers
 
 Route builds to external CI systems instead of running them directly.
 
-- [GitHub Actions Dispatch](github-actions-dispatch) - trigger a GitHub Actions workflow
-- [GitLab CI Dispatch](gitlab-ci-dispatch) - trigger a GitLab CI pipeline
+- [GitHub Actions Dispatch](./04-github-actions-dispatch.mdx) - trigger a GitHub Actions workflow
+- [GitLab CI Dispatch](./05-gitlab-ci-dispatch.mdx) - trigger a GitLab CI pipeline
 
 ## Experimental Providers
 
 These providers are under active development. APIs and behavior may change between releases.
 
-- [GCP Cloud Run](gcp-cloud-run) - serverless containers on Google Cloud
-- [Azure ACI](azure-aci) - serverless containers on Azure
+- [GCP Cloud Run](./10-gcp-cloud-run.mdx) - serverless containers on Google Cloud
+- [Azure ACI](./11-azure-aci.mdx) - serverless containers on Azure
 
 ## Additional Providers
 
-- [Ansible](ansible) - provision and run builds via Ansible playbooks
-- [Remote PowerShell](remote-powershell) - execute builds on remote Windows machines
+- [Ansible](./07-ansible.mdx) - provision and run builds via Ansible playbooks
+- [Remote PowerShell](./06-remote-powershell.mdx) - execute builds on remote Windows machines
 
 ## Custom Providers
 
@@ -63,13 +67,13 @@ infrastructure. Choose the smallest extension surface that fits the job:
 | CLI provider protocol   | You want to write provider logic in any language as an executable.       |
 | TypeScript provider     | You want a full provider module with direct Orchestrator types.          |
 
-Start with [Config-Defined Providers](config-defined-providers) if a configuration file plus shell
-commands is enough. Use [CLI Provider Protocol](cli-provider-protocol) for a provider executable, or
-[Custom Providers](custom-providers) for TypeScript and JavaScript provider modules.
+Start with [Config-Defined Providers](./13-config-defined-providers.mdx) if a configuration file plus shell
+commands is enough. Use [CLI Provider Protocol](./12-cli-provider-protocol.mdx) for a provider executable, or
+[Custom Providers](./06-custom-providers.mdx) for TypeScript and JavaScript provider modules.
 
 ## Community Providers
 
 Third-party providers shared by the Game CI community.
 
-See the [Community Providers](community-providers) page for the current list and how to submit your
+See the [Community Providers](./07-community-providers.mdx) page for the current list and how to submit your
 own.

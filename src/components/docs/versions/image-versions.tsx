@@ -59,14 +59,15 @@ const ImageVersions = ({ versions }: Props) => {
   };
 
   return (
-    <main className={styles.versionsPanel}>
-      <h1>Supported Editor Versions</h1>
+    <section className={styles.versionsPanel} aria-labelledby="supported-editor-versions">
+      <h1 id="supported-editor-versions">Supported Editor Versions</h1>
 
       <div style={headerCardStyle}>
         <div style={toolbarStyle}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <strong>Docker repo version</strong>
             <select
+              aria-label="Docker repo version"
               value={selectedVersion}
               onChange={(event) => setSelectedVersion(event.target.value)}
               style={selectStyle}
@@ -107,12 +108,14 @@ const ImageVersions = ({ versions }: Props) => {
       <div style={filterBarStyle}>
         <input
           type="text"
+          aria-label="Search editor versions"
           placeholder="Search by version, platform, OS..."
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           style={inputStyle}
         />
         <select
+          aria-label="Filter by build status"
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
           style={selectStyle}
@@ -149,7 +152,7 @@ const ImageVersions = ({ versions }: Props) => {
         searchQuery={searchQuery}
         statusFilter={statusFilter}
       />
-    </main>
+    </section>
   );
 };
 

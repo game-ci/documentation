@@ -1,58 +1,74 @@
-import { Button } from 'antd';
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { AiOutlineClose, AiTwotoneLock } from 'react-icons/ai';
-import { useAuth, AuthCheck } from 'reactfire';
+import { useAuth, useUser } from 'reactfire';
 import firebase from 'firebase/app';
+import { useNotification } from '@site/src/core/hooks/use-notification';
+import Spinner from '@site/src/components/molecules/spinner';
 
-const loadingDelay = async (delayMs = 100) => {
-  return new Promise((resolve) => setTimeout(() => resolve('loading'), delayMs));
-};
+const busyIndicatorDelayMs = 100;
 
-const SignInSignOutButton = (props) => {
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isHovered, setIsHovered] = useState<boolean>(false);
-
+const SignInSignOutButton = () => {
+  const [isBusy, setIsBusy] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const auth = useAuth();
+  const { data: user } = useUser();
+  const notify = useNotification();
 
-  const signIn = async () => {
+  const isSignedIn = Boolean(user);
+  const label = isSignedIn ? 'Sign out' : 'Sign in';
+
+  const run = async (action: () => Promise<unknown>) => {
+    const showBusy = setTimeout(() => setIsBusy(true), busyIndicatorDelayMs);
     try {
-      const action = auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-      const result = await Promise.race([action, loadingDelay()]);
-      if (result === 'loading') {
-        setIsLoading(true);
-      }
-      await action;
+      await action();
+    } catch (error) {
+      notify.error(`${label} failed: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
-      setIsLoading(false);
+      clearTimeout(showBusy);
+      setIsBusy(false);
     }
   };
 
-  const signOut = async () => {
-    try {
-      const action = auth.signOut();
-      const result = await Promise.race([action, loadingDelay()]);
-      if (result === 'loading') {
-        setIsLoading(true);
-      }
-      await action;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const onClick = () =>
+    run(() =>
+      isSignedIn ? auth.signOut() : auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
+    );
+
+  const icon = (() => {
+    if (isBusy) return <Spinner type="spin" />;
+    if (!isSignedIn) return <AiTwotoneLock aria-hidden />;
+    return isHovered ? (
+      <AiOutlineClose aria-hidden color="#ff4d4f" />
+    ) : (
+      <AiTwotoneLock aria-hidden color="#52c41a" />
+    );
+  })();
 
   return (
-    <Button
-      {...props}
-      onClick={auth.currentUser ? signOut : signIn}
-      loading={isLoading}
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-busy={isBusy}
+      disabled={isBusy}
+      onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      style={{
+        padding: '4px 12px',
+        border: '1px solid #ccc',
+        borderRadius: 4,
+        cursor: isBusy ? 'wait' : 'pointer',
+        background: 'transparent',
+        color: 'inherit',
+        display: 'inline-flex',
+        alignItems: 'center',
+        fontSize: '0.85em',
+        minHeight: 32,
+      }}
     >
-      <AuthCheck fallback={<AiTwotoneLock />}>
-        {isHovered ? <AiOutlineClose color="#ff4d4f" /> : <AiTwotoneLock color="#52c41a" />}
-      </AuthCheck>
-    </Button>
+      {icon}
+    </button>
   );
 };
 

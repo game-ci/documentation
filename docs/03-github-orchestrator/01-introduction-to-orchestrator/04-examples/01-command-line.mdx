@@ -1,3 +1,7 @@
+---
+description: 'Run Unity builds and other engine automation from the command line with the game-ci CLI and its Orchestrator providers.'
+---
+
 # Command Line
 
 Use the public `game-ci` CLI for command-line builds and other engine automation. Its built-in
@@ -19,7 +23,7 @@ irm https://raw.githubusercontent.com/game-ci/cli/main/install.ps1 | iex
 ```
 
 The standalone Orchestrator CLI can also be installed directly for provider development. See
-[Standalone Orchestrator CLI](../../cli/getting-started).
+[Standalone Orchestrator CLI](../../08-cli/01-getting-started.mdx).
 
 ## Examples
 
@@ -79,7 +83,7 @@ and removes old CloudWatch log groups. Resources are deleted immediately without
 ## Keeping Commands Short
 
 Avoid long CLI flags for credentials by using environment variables or the
-[Pull Secrets](../../secrets#-pulling-secrets-from-external-sources) feature:
+[Pull Secrets](../../06-secrets.mdx#secret-sources) feature:
 
 ```bash
 game-ci \
@@ -94,4 +98,4 @@ game-ci \
 
 - [GameCI CLI](/docs/cli) - public command-line interface
 - [Orchestrated jobs](/docs/cli/remote-builds) - provider-backed execution
-- [Standalone Orchestrator CLI](../../cli/getting-started) - lower-level Orchestrator entry point
+- [Standalone Orchestrator CLI](../../08-cli/01-getting-started.mdx) - lower-level Orchestrator entry point

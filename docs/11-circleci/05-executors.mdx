@@ -1,3 +1,7 @@
+---
+description: 'Reusable CircleCI executors from the GameCI Unity orb for running Unity jobs on Linux, macOS and Windows machines.'
+---
+
 # Executors
 
 The Orb provides reusable execution environments for you to run your jobs on. The executors
@@ -21,7 +25,7 @@ macOS using `IL2CPP`, you must use the [macos](#macos) or [macos-runner](#macos-
 For other use-cases, it's recommended to use [ubuntu](#ubuntu) for all supported platforms as it
 will be cheaper and faster.
 
-### macos
+## macos
 
 This executor uses the
 [macOS cloud executor](https://circleci.com/docs/configuration-reference#macos) and it's recommended
@@ -33,7 +37,7 @@ leading to longer build times. Should it become an issue, consider using
 The executor runs on Apple silicon and installs the Apple silicon editor, available from Unity
 2021.2. Older editors such as 2020.3 can't be installed on it.
 
-#### editor_version
+### editor_version
 
 Choose the Unity Editor version that you want to use to build your project. The options available
 can be found on the Unity [archive](https://unity3d.com/get-unity/download/archive).
@@ -59,7 +63,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### resource_class
+### resource_class
 
 Choose the
 [resource class](https://circleci.com/docs/guides/execute/using-macos/) for
@@ -89,7 +93,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `Enum`
 
-#### xcode_version
+### xcode_version
 
 Choose the [Xcode version](https://circleci.com/docs/guides/execute/using-macos/) for your
 execution environment.
@@ -116,7 +120,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-### macos-runner
+## macos-runner
 
 This executor uses [self-hosted runner](https://circleci.com/docs/runner-overview). If you are
 unsure how to create or configure it, follow  
@@ -129,7 +133,7 @@ the first run. And in addition, you are free to use an agent with specs exceedin
 [available](https://circleci.com/docs/configuration-reference#macos-execution-environment) for the
 web macOS executor.
 
-#### editor_version
+### editor_version
 
 Choose the Unity Editor version that you want to use to build your project. The options available
 can be found on the Unity [archive](https://unity3d.com/get-unity/download/archive).
@@ -156,7 +160,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### resource_class
+### resource_class
 
 Enter your [runner resource class](https://circleci.com/docs/runner-overview). If you are unsure
 what this means, navigate to the beginning of this [sub-section](#macos-runner).
@@ -183,7 +187,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### working_directory
+### working_directory
 
 Enter the working directory of your runner agent. This will be where the job steps will run.
 
@@ -210,7 +214,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-### ubuntu
+## ubuntu
 
 This executor uses the
 [Docker cloud executor](https://circleci.com/docs/configuration-reference#docker) with GameCI
@@ -221,7 +225,7 @@ than [macos](#macos) and [windows](#windows).
 For faster and cheaper runs, use it for all [build targets](/docs/circleci/build#build-target) that
 don't require a host OS other than Linux.
 
-#### editor_version
+### editor_version
 
 Choose the Unity Editor version that you want to use to build your project. The available options
 can be found on the [versions](/docs/docker/versions) page.
@@ -248,7 +252,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### resource_class
+### resource_class
 
 Choose the
 [resource class](https://circleci.com/docs/configuration-reference#docker-execution-environment) for
@@ -278,7 +282,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `Enum`
 
-#### target_platform
+### target_platform
 
 Choose the target platform to be used for the GameCI image. The available options can be found on
 the [versions](/docs/docker/versions) page.
@@ -305,7 +309,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `Enum`
 
-### windows
+## windows
 
 This executor uses the
 [Windows cloud executor](https://circleci.com/docs/configuration-reference#available-windows-machine-images)
@@ -321,7 +325,7 @@ The orb ships with three variants:
 unsure of which one to use, pick `windows-2022`. If you need an executor with GPU, then choose
 `windows-2019-cuda`.
 
-#### editor_version
+### editor_version
 
 Choose the Unity Editor version that you want to use to build your project. The available options
 can be found on the [versions](/docs/docker/versions) page.
@@ -350,7 +354,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### size
+### size
 
 Choose the [size](https://circleci.com/docs/configuration-reference#windows-execution) of your
 execution environment resource class. Try increasing it if your environment is running out of memory
@@ -381,7 +385,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `Enum`
 
-#### target_platform
+### target_platform
 
 Choose the target platform to be used for the GameCI image. The available options can be found on
 the [versions](/docs/docker/versions) page.
@@ -410,7 +414,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `Enum`
 
-### windows-runner
+## windows-runner
 
 This executor uses [self-hosted runner](https://circleci.com/docs/runner-overview). If you are
 unsure how to create or configure it, follow  
@@ -423,7 +427,7 @@ after the first run. And in addition, you are free to use an agent with specs ex
 [available](https://circleci.com/docs/configuration-reference#windows-execution) for the web Windows
 executor.
 
-#### editor_version
+### editor_version
 
 Choose the Unity Editor version that you want to use to build your project. The available options
 can be found on the [versions](/docs/docker/versions) page.
@@ -451,7 +455,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### resource_class
+### resource_class
 
 Enter your [runner resource class](https://circleci.com/docs/runner-overview). If you are unsure
 what this means, navigate to the beginning of [this section](#windows-runner).
@@ -479,7 +483,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `String`
 
-#### working_directory
+### working_directory
 
 Enter the working directory of your runner agent. This is be where the job steps will run from.
 
@@ -507,14 +511,14 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-### ubuntu-container-runner
+## ubuntu-container-runner
 
 This executor runs the same GameCI [images](/docs/docker/docker-images) as [ubuntu](#ubuntu), but on
 your own [container runner](https://circleci.com/docs/container-runner-installation/) instead of
 CircleCI's cloud. It takes the same `editor_version` and `target_platform` parameters as
 [ubuntu](#ubuntu).
 
-#### resource_class
+### resource_class
 
 The fully qualified resource class of your container runner, in the form `namespace/name`.
 

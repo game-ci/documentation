@@ -7,12 +7,11 @@
         "source": "/discord",
         "destination": "https://discord.com/invite/WyPN5r9",
         "type": 301
-      }
-    ],
-    "rewrites": [
+      },
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/faq",
+        "destination": "/docs/faq/",
+        "type": 301
       }
     ]
   }

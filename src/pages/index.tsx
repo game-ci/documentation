@@ -11,15 +11,20 @@ import DonateCtaSection from '@site/src/components/pages/home/section/donate-cta
 
 export default function Home(): React.JSX.Element {
   return (
-    <Layout description="The fastest and easiest way to automatically test and build your game projects">
-      <HeroSection />
-      <TrustedBySection />
-      <FeaturesGridSection />
-      <HowItWorksSection />
-      <CodeSnippetSection />
-      <PlatformSupportSection />
-      <TestimonialsSection />
-      <DonateCtaSection />
+    <Layout
+      title="Unity CI/CD for GitHub Actions, GitLab and more"
+      description="Free and open source CI/CD for Unity and other game engines. Test, build and deploy your game automatically with GitHub Actions, GitLab CI or CircleCI."
+    >
+      <main>
+        <HeroSection />
+        <TrustedBySection />
+        <FeaturesGridSection />
+        <HowItWorksSection />
+        <CodeSnippetSection />
+        <PlatformSupportSection />
+        <TestimonialsSection />
+        <DonateCtaSection />
+      </main>
     </Layout>
   );
 }

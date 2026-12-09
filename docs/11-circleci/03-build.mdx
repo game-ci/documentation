@@ -1,4 +1,5 @@
 ---
+description: 'Use the build job of the GameCI Unity orb to build your Unity project for multiple target platforms on CircleCI.'
 toc_max_heading_level: 4
 ---
 
@@ -8,14 +9,14 @@ The Unity Orb provides the
 [build job](https://circleci.com/developer/orbs/orb/game-ci/unity#jobs-build) to facilitate the
 process of building your Unity project for multiple platforms.
 
-### Parameters
+## Parameters
 
 Below you will find information on each parameter that can be passed to the build job.
 
 Each example only shows the parameter it describes. A working job also needs its required
 parameters, `executor` and `build-target`, as shown in the [examples](#examples).
 
-#### build-method
+### build-method
 
 The command used to build your project. A valid `build-method` contains the path to a `static`
 method in a class inside the `Assets/Editor` directory. The Unity Orb will fall back to the
@@ -46,7 +47,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### build-name
+### build-name
 
 Your build's name. If left blank, the build will be named after the target platform.
 
@@ -67,7 +68,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### build-target
+### build-target
 
 The platform on which you want to run your game or application. Available targets can be found in
 the Unity Editor
@@ -90,7 +91,7 @@ workflows:
 - _Required_: `true`
 - _Type_: `string`
 
-#### compress
+### compress
 
 Whether to compress the build output to a `.tar.gz` file. Set it to `true` if you want to download
 the build artifacts from the CircleCI web app. Otherwise, you will have to download each file
@@ -115,7 +116,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### custom-parameters
+### custom-parameters
 
 Additional parameters for the Unity CLI. This is useful if you want to change Unity's
 [build options](https://docs.unity3d.com/ScriptReference/BuildOptions.html) or pass custom
@@ -144,7 +145,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### executor
+### executor
 
 The executor that you want to run your build job on. Bear in mind that projects using `IL2CPP` for a
 [scripting backend](https://docs.unity3d.com/Manual/scripting-backends.html) should run on the same
@@ -176,7 +177,7 @@ workflows:
 - _Required_: `true`
 - _Type_: `executor`
 
-#### no_output_timeout
+### no_output_timeout
 
 Elapsed time without output before the job is canceled and stopped. The value can be in hours,
 minutes or seconds - a digit followed by h, m or s respectively. Consider increasing it if you see
@@ -201,7 +202,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### project-path
+### project-path
 
 If your project sits at the root of your repository, leave it to the default value. Otherwise, enter
 the path to your Unity project. It should be the directory that has the "Assets" folder inside it.
@@ -223,7 +224,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### persist-to-workspace
+### persist-to-workspace
 
 Whether to persist the build output to the
 [workspace](https://circleci.com/docs/workspaces/), so that later jobs in the same workflow can use
@@ -247,7 +248,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### return-license
+### return-license
 
 Whether to return the Unity license at the end of the job, even when the job fails. Don't enable it
 for jobs running in parallel with the same license: GameCI's Linux images share a machine ID, so
@@ -270,7 +271,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### step-name
+### step-name
 
 Specify a custom step name to be shown in the CircleCI web app.
 
@@ -291,7 +292,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### store-artifacts
+### store-artifacts
 
 Whether to store the build output. If set to `false` you won't be able to download your build in the
 CircleCI web app.
@@ -313,7 +314,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### fetch-submodules
+### fetch-submodules
 
 Whether to fetch git submodules relating to the project repository.
 
@@ -334,7 +335,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### unity-license-var-name
+### unity-license-var-name
 
 The name of the environment variable holding the content of your Unity license file (`.ulf`), raw or
 base64-encoded. Only used with a Personal License, when no serial is set: the serial is extracted
@@ -357,7 +358,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `env_var_name`
 
-#### unity-password-var-name
+### unity-password-var-name
 
 The name of the environment variable holding the password set in your
 [Context](/docs/circleci/activation). See
@@ -380,7 +381,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `env_var_name`
 
-#### unity-serial-var-name
+### unity-serial-var-name
 
 The name of the environment variable holding the serial set in your
 [Context](/docs/circleci/activation). Required when using a Pro or Plus
@@ -403,7 +404,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `env_var_name`
 
-#### unity-email-var-name
+### unity-email-var-name
 
 The name of the environment variable holding your Unity account email. See
 [activation](/docs/circleci/activation) for more details.
@@ -425,18 +426,18 @@ workflows:
 - _Required_: `false`
 - _Type_: `env_var_name`
 
-### Examples
+## Examples
 
 In this section, you will find examples of workflows using this job. However, notice that the
 separation used in the examples is only for the sake of visualisation. You can build for all target
 platforms in the same workflow. All examples are based on CircleCI's
 [Demo Project](https://github.com/CircleCI-Public/Unity2D-Demo-Game-CI-CD).
 
-#### Personal License
+### Personal License
 
 This example shows how to build your project for several platforms using a Personal License.
 
-##### IL2CPP
+#### IL2CPP
 
 ```yaml
 version: 2.1
@@ -498,7 +499,7 @@ workflows:
           context: unity
 ```
 
-##### Mono
+#### Mono
 
 ```yaml
 version: 2.1
@@ -559,7 +560,7 @@ workflows:
           context: unity
 ```
 
-##### Other Platforms
+#### Other Platforms
 
 ```yaml
 version: 2.1
@@ -637,11 +638,11 @@ workflows:
           context: unity
 ```
 
-#### Professional License
+### Professional License
 
 This example shows how to build your project for several platforms using a Pro License.
 
-##### IL2CPP
+#### IL2CPP
 
 ```yaml
 version: 2.1
@@ -703,7 +704,7 @@ workflows:
           context: unity
 ```
 
-##### Mono
+#### Mono
 
 ```yaml
 version: 2.1
@@ -764,7 +765,7 @@ workflows:
           context: unity
 ```
 
-##### Other Platforms
+#### Other Platforms
 
 ```yaml
 version: 2.1

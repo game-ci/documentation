@@ -1,3 +1,7 @@
+---
+description: 'Orchestrator caches Unity imports, Git LFS objects, build output and retained workspaces, so remote builds do not start cold every time.'
+---
+
 # Caching
 
 Orchestrator caches Unity imports, Git LFS objects, build output, and retained workspaces so remote
@@ -23,7 +27,7 @@ flowchart LR
 
 Standard caching stores the engine's imported asset cache and Git LFS objects between builds. For
 Unity this is the `Library` folder. For other engines, the cached folders are defined by the
-[engine plugin](engine-plugins), such as `.godot/imported` for Godot. It uses less storage than a
+[engine plugin](./18-engine-plugins.mdx), such as `.godot/imported` for Godot. It uses less storage than a
 retained workspace but still requires some import work after each restore.
 
 - Minimum storage cost
@@ -36,7 +40,7 @@ as cache misses. This prevents a broken or incomplete Library from being reused 
 cache hit.
 
 For local filesystem caches on persistent runners, see
-[Local Build Caching](build-services#local-build-caching) for fallback keys and directory-based
+[Local Build Caching](./10-build-services.mdx#local-build-caching) for fallback keys and directory-based
 cache modes.
 
 ## Build Caching
@@ -58,7 +62,7 @@ cacheKey: shared-cache
 ```
 
 Build caching uses the same compression and storage provider as Library caching. Archives are stored
-as `build-{buildGuid}.tar.lz4` (or `.tar` if compression is disabled). See [Storage](storage) for
+as `build-{buildGuid}.tar.lz4` (or `.tar` if compression is disabled). See [Storage](./08-storage.mdx) for
 details on compression and storage backends.
 
 ## Cache Checkpointing and Survival
@@ -194,7 +198,7 @@ roughly 60 GB before cache archives, build output, and provider overhead are cou
 | S3       | `s3` (default)    | AWS S3 storage. Works with both AWS and LocalStack.                                                                              |
 | Rclone   | `rclone`          | Flexible cloud storage via [rclone](https://rclone.org). Supports 70+ backends (Google Cloud, Azure Blob, Backblaze, SFTP, etc). |
 
-Configure with the [`storageProvider`](../api-reference#storage) parameter. When using rclone, also
+Configure with the [`storageProvider`](../05-api-reference.mdx#storage) parameter. When using rclone, also
 set `rcloneRemote` to your configured remote endpoint.
 
 ## Workspace Locking
@@ -224,7 +228,7 @@ GitHub Actions builds restore the warm cache.
 
 ## Combining with Unity Accelerator
 
-Checkpointing and [Unity Accelerator](unity-accelerator) solve different parts of the same problem:
+Checkpointing and [Unity Accelerator](./19-unity-accelerator.mdx) solve different parts of the same problem:
 
 - Checkpointing saves the Library folder state periodically.
 - Accelerator caches individual asset import results.
@@ -282,7 +286,7 @@ from a shared cache directory), the paths no longer match the current workspace.
 Repair DAG files after cross-runner restore by replacing the old workspace path with the current
 one. Without this, Bee either rebuilds everything from scratch (negating the cache) or produces
 incorrect incremental builds. See
-[Self-Hosting and Orchestrator](self-hosting-and-orchestrator#dag-file-repair) for implementation
+[Self-Hosting and Orchestrator](./20-self-hosting-and-orchestrator.mdx#dag-file-repair) for implementation
 details.
 
 ### LFS Pointer Poisoning
@@ -293,7 +297,7 @@ Git LFS pointer files that were not hydrated can end up in the workspace as smal
 
 Scan for unhydrated LFS pointers before Unity launches — not after a build failure. Any `.dll`,
 `.so`, or `.dylib` file under 200 bytes with an LFS header is a pointer that needs hydration. See
-[Self-Hosting and Orchestrator](self-hosting-and-orchestrator#lfs-pointer-poisoning) for detection
+[Self-Hosting and Orchestrator](./20-self-hosting-and-orchestrator.mdx#lfs-pointer-poisoning) for detection
 scripts.
 
 ### Profile Fingerprinting
@@ -303,7 +307,7 @@ when the profile changes. Generate a fingerprint from the profile's submodule se
 defines. When the fingerprint changes, clear `Library/ScriptAssemblies` and `Library/Bee` but
 preserve asset imports (textures, meshes, shader cache), which are profile-independent.
 
-See [Self-Hosting and Orchestrator](self-hosting-and-orchestrator#profile-switching) for the
+See [Self-Hosting and Orchestrator](./20-self-hosting-and-orchestrator.mdx#profile-switching) for the
 fingerprinting pattern.
 
 ## Self-Hosted Operational Lessons

@@ -1,4 +1,5 @@
 ---
+description: 'Collect the Unity logs that support asks for, such as Editor.log and the licensing logs, from outside the project workspace with Orchestrator.'
 sidebar_position: 22
 toc_max_heading_level: 4
 ---
@@ -135,8 +136,8 @@ the failing build, you can grab them retroactively without re-running anything. 
 The same `--unityLogCategories`, `--unityLogsIncludeSensitive`, and `--streamUnityLogs` flags work
 in this mode — the local provider is just a thin wrapper around the collector service.
 
-For runners you don't have shell access to, the upcoming `game-ci logs pull --providerStrategy
-<aws|k8s>` command will execute the collector inside the active pod / VM via the provider
+For runners you don't have shell access to, the upcoming
+`game-ci logs pull --providerStrategy <aws|k8s>` command will execute the collector inside the active pod / VM via the provider
 interface and stream the bundle back; until then, this local-provider recipe is the
 no-prior-opt-in escape hatch.
 

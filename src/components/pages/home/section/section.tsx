@@ -1,15 +1,17 @@
-import { ReactNodeLike } from 'prop-types';
 import React, { ForwardedRef } from 'react';
 import FadeIntoView from '@site/src/components/molecules/animations/fade-into-view';
 
 interface SectionProps {
   className?: string;
   title?: string;
-  children: ReactNodeLike;
+  children: React.ReactNode;
 }
 
 const Section = React.forwardRef(
-  ({ className, title, children, ...rest }: SectionProps, ref: ForwardedRef<HTMLDivElement>) => (
+  (
+    { className = '', title = '', children, ...rest }: SectionProps,
+    ref: ForwardedRef<HTMLDivElement>,
+  ) => (
     <section
       ref={ref}
       {...rest}
@@ -29,10 +31,5 @@ const Section = React.forwardRef(
     </section>
   ),
 );
-
-Section.defaultProps = {
-  className: '',
-  title: '',
-};
 
 export default Section;

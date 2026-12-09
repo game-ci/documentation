@@ -110,7 +110,7 @@ const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
           style={{
             marginLeft: 'auto',
             fontSize: '0.75em',
-            opacity: 0.6,
+            opacity: 0.8,
             display: 'inline-flex',
             alignItems: 'center',
             gap: 4,

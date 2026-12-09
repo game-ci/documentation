@@ -17,8 +17,16 @@ const HeroSection = () => (
     <Section className="min-h-[calc(100vh-60px)] justify-center">
       <div className="flex flex-col items-center text-center max-w-4xl mx-auto gap-8">
         <FadeIntoView>
-          <GameCiLogoLight className="block dark:hidden h-24 md:h-32 w-auto" role="img" />
-          <GameCiLogo className="hidden dark:block h-24 md:h-32 w-auto" role="img" />
+          <GameCiLogoLight
+            className="block dark:hidden h-24 md:h-32 w-auto"
+            role="img"
+            aria-label="GameCI"
+          />
+          <GameCiLogo
+            className="hidden dark:block h-24 md:h-32 w-auto"
+            role="img"
+            aria-label="GameCI"
+          />
         </FadeIntoView>
 
         <FadeIntoView delay={100}>
@@ -36,7 +44,7 @@ const HeroSection = () => (
         <FadeIntoView delay={300}>
           <div className="flex flex-col sm:flex-row gap-4 mt-2">
             <a
-              href="/docs/github/getting-started"
+              href="/docs/github/getting-started/"
               className="cta-filled inline-flex items-center justify-center px-8 py-3 rounded-lg font-semibold bg-[#227d5e] dark:bg-primary-dark hover:bg-[#1b6349] dark:hover:bg-[#2fa37d] hover:shadow-lg transition-all"
             >
               Get started
@@ -47,7 +55,7 @@ const HeroSection = () => (
               rel="noopener noreferrer"
               className="cta-outline inline-flex items-center justify-center gap-2 px-8 py-3 rounded-lg font-semibold border-2 border-primary-light dark:border-primary-dark text-primary-light dark:text-primary-dark hover:bg-[#227d5e] hover:border-[#227d5e] dark:hover:bg-primary-dark dark:hover:border-primary-dark hover:shadow-lg transition-all"
             >
-              <SiGithub className="text-lg" />
+              <SiGithub className="text-lg" aria-hidden />
               View on GitHub
             </a>
           </div>

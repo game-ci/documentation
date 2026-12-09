@@ -1,57 +1,26 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import Layout from '@theme/Layout';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import { useColorMode } from '@docusaurus/theme-common';
 import BrowserOnly from '@docusaurus/BrowserOnly';
-import Versions from '@site/src/components/docs/versions/versions';
 import Section from '@site/src/components/pages/home/section/section';
 
-function VersionsAntdWrapper() {
-  const antdCss = 'https://unpkg.com/antd/dist/antd.css';
-  const antdDarkTheme = 'https://unpkg.com/antd/dist/antd.dark.css';
+const VersionsApp = lazy(() => import('@site/src/components/docs/versions/versions-app'));
 
-  const { colorMode } = useColorMode();
-  const isDarkTheme = colorMode === 'dark';
-
-  const addCssToHead = () => {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = isDarkTheme ? antdDarkTheme : antdCss;
-    document.head.append(css);
-  };
-
-  const removeCssFromHead = () => {
-    const css = document.querySelector(`link[href="${antdCss}"]`);
-    const darkCss = document.querySelector(`link[href="${antdDarkTheme}"]`);
-    if (css) {
-      css.remove();
-    }
-    if (darkCss) {
-      darkCss.remove();
-    }
-  };
-
-  React.useEffect(() => {
-    addCssToHead();
-    return () => {
-      removeCssFromHead();
-    };
-  }, [isDarkTheme]);
-
-  return <Versions />;
-}
+const loading = <p>Fetching versions...</p>;
 
 export default function VersionsPage(): React.JSX.Element {
-  const { siteConfig } = useDocusaurusContext();
   return (
     <Layout
-      title={`${siteConfig.title} - Docker images versions`}
-      description="Docker images versions"
+      title="Docker image versions"
+      description="Every Unity editor version published as a GameCI Docker image, with the build status of each target platform, ready to use in your CI pipelines."
     >
       <main style={{ minHeight: '100vh' }}>
         <Section className="!min-h-screen !justify-start">
-          <BrowserOnly fallback={<div>Loading...</div>}>
-            {() => <VersionsAntdWrapper />}
+          <BrowserOnly fallback={loading}>
+            {() => (
+              <Suspense fallback={loading}>
+                <VersionsApp />
+              </Suspense>
+            )}
           </BrowserOnly>
         </Section>
       </main>

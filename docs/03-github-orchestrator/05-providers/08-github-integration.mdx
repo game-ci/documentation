@@ -1,3 +1,7 @@
+---
+description: 'How Orchestrator integrates with GitHub Actions, from running in a workflow to reporting build progress through GitHub Checks.'
+---
+
 # GitHub Integration
 
 Orchestrator has first-class support for GitHub Actions. When running from a GitHub Actions
@@ -6,7 +10,7 @@ environment.
 
 ## GitHub Checks
 
-By enabling the [`githubCheck`](../api-reference#github-integration) parameter, the orchestrator job
+By enabling the [`githubCheck`](../05-api-reference.mdx#github-integration) parameter, the orchestrator job
 will create a GitHub check for each step.
 
 ```yaml
@@ -24,9 +28,9 @@ UI.
 
 ## Async Mode
 
-Set [`asyncOrchestrator: true`](../api-reference#github-integration) to start a build without
+Set [`asyncOrchestrator: true`](../05-api-reference.mdx#github-integration) to start a build without
 waiting for it to complete. The GitHub Action will return immediately and you can check progress via
-GitHub Checks or by running the [`watch` mode](../api-reference#modes).
+GitHub Checks or by running the [`watch` mode](../05-api-reference.mdx#modes).
 
 ```mermaid
 sequenceDiagram
@@ -51,4 +55,4 @@ sequenceDiagram
     gitPrivateToken: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-See the [AWS](aws) and [Kubernetes](kubernetes) provider pages for full workflow files.
+See the [AWS](./02-aws.mdx) and [Kubernetes](./03-kubernetes.mdx) provider pages for full workflow files.

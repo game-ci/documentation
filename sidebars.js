@@ -208,7 +208,7 @@ module.exports = {
           id: 'docker/customize-docker-images',
           label: 'Customize GameCI Unity Docker images',
         },
-        { type: 'doc', id: 'docker/versions', label: 'Versions' },
+        { type: 'link', href: '/docs/docker/versions', label: 'Versions' },
         { type: 'doc', id: 'docker/custom-images', label: 'Custom Images' },
       ],
     },

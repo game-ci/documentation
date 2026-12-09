@@ -1,3 +1,7 @@
+---
+description: 'How Orchestrator works inside: how its components fit together, how a build flows through the system and where to find each part in the source.'
+---
+
 # Architecture
 
 This page describes the internal architecture of Orchestrator - how the components fit together, how
@@ -108,7 +112,7 @@ When `providerStrategy` doesn't match a built-in name, the provider loader:
 3. Validates that all 7 interface methods exist
 4. Falls back to the local provider if loading fails
 
-See [Custom Providers](../providers/custom-providers) for the user-facing guide.
+See [Custom Providers](../05-providers/06-custom-providers.mdx) for the user-facing guide.
 
 ### Workflow System
 
@@ -135,7 +139,7 @@ flowchart TD
 **AsyncWorkflow** runs the entire build inside a cloud container. It installs the AWS CLI, clones
 both the builder and target repos, and executes `index.js -m async-workflow`. The calling GitHub
 Action returns immediately. Progress is reported via
-[GitHub Checks](../providers/github-integration).
+[GitHub Checks](../05-providers/08-github-integration.mdx).
 
 ### Hook System
 
@@ -148,7 +152,7 @@ the `customCommandHooks` YAML parameter or as files in `.game-ci/command-hooks/`
 `containerHookFiles` (built-in names like `aws-s3-upload-build`) or `preBuildSteps` /
 `postBuildSteps` YAML. Each hook specifies an image, commands, and optional secrets.
 
-See [Hooks](hooks/container-hooks) for the full guide.
+See [Hooks](./05-hooks/04-container-hooks.mdx) for the full guide.
 
 ### Configuration Resolution
 
@@ -195,7 +199,7 @@ rclone):
 - **Retained workspaces** - Keeps the entire project folder. Uses distributed locking via S3 or
   rclone to prevent concurrent access.
 
-See [Storage](storage) for the full breakdown of file categories, compression, and storage backends.
+See [Storage](./08-storage.mdx) for the full breakdown of file categories, compression, and storage backends.
 
 ## CLI Modes
 

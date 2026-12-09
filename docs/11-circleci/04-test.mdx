@@ -1,4 +1,5 @@
 ---
+description: 'Use the test job of the GameCI Unity orb to run your Unity edit mode and play mode tests on CircleCI.'
 toc_max_heading_level: 4
 ---
 
@@ -13,14 +14,14 @@ At the end of the run, the test results are parsed to JUnit and
 [test insights](https://circleci.com/docs/insights-tests) can be used. You can access test insights
 from the CircleCI web app.
 
-### Parameters
+## Parameters
 
 Below you will find information on each parameter that can be passed to the test job.
 
 Each example only shows the parameter it describes. A working job also needs the required
 `executor` parameter, as shown in the [examples](#examples).
 
-#### custom-parameters
+### custom-parameters
 
 Additional parameters for the Unity CLI, for example to filter which tests run with the
 [Unity Test Framework's command line arguments](https://docs.unity3d.com/Packages/com.unity.test-framework@2.0/manual/reference-command-line.html).
@@ -46,7 +47,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### executor
+### executor
 
 The executor on which you want to run your test job on. Each executor has its set of parameters. See
 the [Executors](/docs/circleci/executors) section for more details.
@@ -72,7 +73,7 @@ workflows:
 - _Required_: `True`
 - _Type_: `Executor`
 
-#### no_output_timeout
+### no_output_timeout
 
 Elapsed time without output before the job is canceled and stopped. The value can be in hours,
 minutes or seconds - a digit followed by h, m or s respectively. Consider increasing it if you see
@@ -97,7 +98,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `string`
 
-#### project-path
+### project-path
 
 If your project sits at the root of your repository, leave it to the default value. Otherwise, enter
 the path of your Unity project. This should be the directory that has an "Assets" folder inside it.
@@ -119,7 +120,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-#### return-license
+### return-license
 
 Whether to return the Unity license at the end of the job, even when the job fails. Don't enable it
 for jobs running in parallel with the same license: GameCI's Linux images share a machine ID, so
@@ -142,7 +143,7 @@ workflows:
 - _Required_: `false`
 - _Type_: `boolean`
 
-#### step-name
+### step-name
 
 Specify a custom step name to be shown in the CircleCI web app.
 
@@ -163,7 +164,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-#### test-platform
+### test-platform
 
 Choose the platform to run your tests on. The available options can be found on the Unity test
 framework
@@ -186,7 +187,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `String`
 
-#### unity-license-var-name
+### unity-license-var-name
 
 The name of the environment variable holding the content of your Unity license file (`.ulf`), raw or
 base64-encoded. Only used with a Personal License, when no serial is set: the serial is extracted
@@ -209,7 +210,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `env_var_name`
 
-#### unity-password-var-name
+### unity-password-var-name
 
 The name of the environment variable holding the password set in your
 [Context](/docs/circleci/activation). See
@@ -232,7 +233,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `env_var_name`
 
-#### unity-serial-var-name
+### unity-serial-var-name
 
 The name of the environment variable holding the serial set in your
 [Context](/docs/circleci/activation). If you are testing your project using
@@ -256,7 +257,7 @@ workflows:
 - _Required_: `False`
 - _Type_: `env_var_name`
 
-#### unity-email-var-name
+### unity-email-var-name
 
 The name of the environment variable holding your Unity account email. See
 [activation](/docs/circleci/activation) for more details.
@@ -278,14 +279,14 @@ workflows:
 - _Required_: `False`
 - _Type_: `env_var_name`
 
-### Examples
+## Examples
 
 In this section, you will find examples of workflows using this job. However, notice that the
 separation used in the examples is only for the sake of visualisation. You can test all target
 platforms in the same workflow. All examples are based on CircleCI's
 [Demo Project](https://github.com/CircleCI-Public/Unity2D-Demo-Game-CI-CD).
 
-#### Personal License
+### Personal License
 
 This example shows how to build your project for several platforms using a Personal License.
 
@@ -346,7 +347,7 @@ workflows:
           context: unity
 ```
 
-#### Professional License
+### Professional License
 
 This example shows how to build your project for several platforms using a Pro License.
 

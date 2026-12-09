@@ -1,4 +1,5 @@
 ---
+description: 'The streaming runner protocol is the low-latency Orchestrator path for fast build and test iteration on warm machines.'
 sidebar_position: 12
 ---
 
@@ -15,7 +16,7 @@ custom game tooling, or provider integrations.
 
 :::info Current implementation status
 
-This page describes the intended streaming-runner architecture and protocol direction. The current [Unity Editor Hot Runner Worker preview](hot-runner-worker-preview) is a separate local-evaluation tool: it does not implement this protocol, register with Orchestrator, or provide workspace synchronization and artifact transfer.
+This page describes the intended streaming-runner architecture and protocol direction. The current [Unity Editor Hot Runner Worker preview](./14-hot-runner-worker-preview.mdx) is a separate local-evaluation tool: it does not implement this protocol, register with Orchestrator, or provide workspace synchronization and artifact transfer.
 
 :::
 
@@ -201,7 +202,7 @@ Heartbeat:
 ```
 
 Job requests include the target engine, build or test action, sync strategy, and output contract.
-Results are returned through the [storage and output system](storage#structured-build-outputs).
+Results are returned through the [storage and output system](./08-storage.mdx#structured-build-outputs).
 
 ## Inputs Reference
 
@@ -218,6 +219,6 @@ Results are returned through the [storage and output system](storage#structured-
 
 ## Related Pages
 
-- [Storage and outputs](storage#structured-build-outputs)
-- [Test workflow engine](test-workflow-engine)
-- [Build services](build-services)
+- [Storage and outputs](./08-storage.mdx#structured-build-outputs)
+- [Test workflow engine](./11-test-workflow-engine.mdx)
+- [Build services](./10-build-services.mdx)

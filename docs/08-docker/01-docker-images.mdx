@@ -1,3 +1,7 @@
+---
+description: 'GameCI Docker images for Unity are made for CI and the command line. Learn which images exist, what they contain and how to use them.'
+---
+
 # GameCI Docker images for Unity
 
 All projects for Unity in GameCI use [`game-ci/docker`](https://github.com/game-ci/docker/) docker
@@ -27,7 +31,7 @@ same Docker build logic that GameCI uses for the published `unityci/editor` imag
 
 ## Limitations
 
-#### Older versions of Unity
+### Older versions of Unity
 
 There will be limited support for older versions of Unity.
 
@@ -39,7 +43,7 @@ Due to that:
 - Android builds for 2019.2 or lower will require you to roll your own images. This process will
   require you to manually specify NDK/SDK locations.
 
-#### Limited IL2CPP support
+### Limited IL2CPP support
 
 Currently images are only available with Ubuntu or Windows as the base operating system.
 
@@ -53,9 +57,9 @@ We are looking to include MacOS as a base image "in the future", which is mostly
 contributions from the community.
 
 If you are looking to generate IL2CPP builds for MacOS, you can do so via
-[Github Actions](/docs/github/getting-started#il2cpp-example) without a docker container.
+[Github Actions](/docs/github/getting-started#advanced-il2cpp-example) without a docker container.
 
-#### Concurrent builds on Windows and MacOS
+### Concurrent builds on Windows and MacOS
 
 Windows and MacOS will each consume an additional license seat if they are needed for a target
 platform. This is not an issue for free licenses, but for paid licenses, you will need to be mindful

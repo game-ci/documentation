@@ -5,7 +5,7 @@ module.exports = {
       colors: {
         primary: {
           dark: '#3dc094',
-          light: '#2b896a',
+          light: '#267a5e',
         },
         secondary: {
           dark: '#373445',

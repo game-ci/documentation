@@ -1,3 +1,7 @@
+---
+description: 'Run your first Unity build with Orchestrator on the provider that fits your workflow: cloud, on-premise, local Docker or your own machine.'
+---
+
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
@@ -40,7 +44,7 @@ Set up your AWS credentials as GitHub secrets (`AWS_ROLE_ARN` for OIDC or `AWS_A
     gitPrivateToken: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-See the [AWS provider page](../providers/aws) for full setup.
+See the [AWS provider page](../05-providers/02-aws.mdx) for full setup.
 
   </TabItem>
   <TabItem value="k8s" label="Kubernetes">
@@ -59,7 +63,7 @@ Base64-encode your kubeconfig and store it as a GitHub secret (`KUBE_CONFIG`):
     kubeConfig: ${{ secrets.KUBE_CONFIG }}
 ```
 
-See the [Kubernetes provider page](../providers/kubernetes) for cluster tips.
+See the [Kubernetes provider page](../05-providers/03-kubernetes.mdx) for cluster tips.
 
   </TabItem>
   <TabItem value="local-docker" label="Local Docker">
@@ -77,12 +81,12 @@ Requires Docker and a self-hosted GitHub Actions runner:
     gitPrivateToken: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-See the [Local Docker provider page](../providers/local-docker) for details.
+See the [Local Docker provider page](../05-providers/04-local-docker.mdx) for details.
 
   </TabItem>
 </Tabs>
 
-See [Provider Types](../providers/overview) for the full list and detailed setup guides.
+See [Provider Types](../05-providers/01-overview.mdx) for the full list and detailed setup guides.
 
 ## GitHub Actions
 
@@ -155,11 +159,11 @@ game-ci \
 ```
 
 The standalone Orchestrator CLI remains available for provider development and debugging. See
-[Standalone Orchestrator CLI](../cli/getting-started) for that lower-level entry point.
+[Standalone Orchestrator CLI](../08-cli/01-getting-started.mdx) for that lower-level entry point.
 
 ## Next Steps
 
-- [Provider type setup guides](../providers/overview) - configure your cloud credentials
-- [API Reference](../api-reference) - full parameter documentation
-- [Examples](examples/github-actions) - more workflow examples
+- [Provider type setup guides](../05-providers/01-overview.mdx) - configure your cloud credentials
+- [API Reference](../05-api-reference.mdx) - full parameter documentation
+- [Examples](./04-examples/02-github-actions.mdx) - more workflow examples
 - [GameCI CLI](/docs/cli) - public command-line interface

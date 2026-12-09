@@ -1,3 +1,7 @@
+---
+description: 'Run Unity builds on AWS Fargate with Orchestrator, which creates and manages the AWS resources for you. Covers credentials, sizing and parameters.'
+---
+
 # AWS
 
 ## Architecture
@@ -77,7 +81,7 @@ Common combinations:
     containerHookFiles: aws-s3-upload-build
 ```
 
-See [Container Hooks](../advanced-topics/hooks/container-hooks) for more on `containerHookFiles`.
+See [Container Hooks](../07-advanced-topics/05-hooks/04-container-hooks.mdx) for more on `containerHookFiles`.
 
 A full workflow example is available in the builder source:
 [orchestrator-pipeline.yml](https://github.com/game-ci/unity-builder/blob/main/.github/workflows/orchestrator-pipeline.yml).
@@ -111,4 +115,4 @@ for more details.
 ## AWS Parameters
 
 For the full list of AWS-specific parameters (`awsStackName`, endpoint overrides, etc.), see the
-[API Reference - AWS section](../api-reference#aws).
+[API Reference - AWS section](../05-api-reference.mdx#aws).

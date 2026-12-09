@@ -1,4 +1,5 @@
 ---
+description: 'Diagnose Orchestrator failures in provider setup, git sync, caching, containers, engine runs, artefact uploads or cleanup, and how to respond.'
 sidebar_position: 21
 toc_max_heading_level: 4
 ---
@@ -82,11 +83,11 @@ game-ci status
 
 Use provider-specific docs when the failing layer is clearly infrastructure-related:
 
-- [AWS Provider](../providers/aws)
-- [Kubernetes Provider](../providers/kubernetes)
-- [GitHub Actions Dispatch](../providers/github-actions-dispatch)
-- [Config-Defined Providers](../providers/config-defined-providers)
-- [CLI Provider Protocol](../providers/cli-provider-protocol)
+- [AWS Provider](../05-providers/02-aws.mdx)
+- [Kubernetes Provider](../05-providers/03-kubernetes.mdx)
+- [GitHub Actions Dispatch](../05-providers/04-github-actions-dispatch.mdx)
+- [Config-Defined Providers](../05-providers/13-config-defined-providers.mdx)
+- [CLI Provider Protocol](../05-providers/12-cli-provider-protocol.mdx)
 
 ## Cache and Workspace Failures
 
@@ -95,8 +96,8 @@ Cache failures should be handled surgically. For Unity, clearing `Library/Script
 `.godot/imported` may be the right target. For Unreal, Derived Data Cache and intermediate build
 folders are usually better first targets than deleting the whole workspace.
 
-See [Caching](caching), [Self-Hosting and Orchestrator](self-hosting-and-orchestrator), and
-[Build Reliability](build-reliability) for cache modes, fallback behavior, LFS pointer checks, and
+See [Caching](./01-caching.mdx), [Self-Hosting and Orchestrator](./20-self-hosting-and-orchestrator.mdx), and
+[Build Reliability](./17-build-reliability.mdx) for cache modes, fallback behavior, LFS pointer checks, and
 self-hosted runner cleanup options.
 
 ## Unity Failure Classification

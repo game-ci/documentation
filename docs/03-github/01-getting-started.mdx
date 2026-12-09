@@ -1,3 +1,7 @@
+---
+description: 'Set up GitHub Actions for Unity: activate your licence, then test and build your project automatically on every push with GameCI.'
+---
+
 import Video from '../../src/components/video/video';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
@@ -87,14 +91,14 @@ in [Workflow examples](#workflow-examples) below.
 
 ## Mental model
 
-#### Overall steps
+### Overall steps
 
 1. Understand how [Github Actions](https://docs.github.com/en/actions) work.
 2. Configure a license for Unity.
 3. Set up a workflow for your project.
 4. Result: Merge pull requests with more confidence.
 
-#### Setting up a workflow
+### Setting up a workflow
 
 Setting up a workflow is easy!
 
@@ -565,7 +569,10 @@ jobs:
 
 ## Video Tutorial
 
-<Video url="https://www.youtube-nocookie.com/embed/M2BZr02uai0" />
+<Video
+  url="https://www.youtube-nocookie.com/embed/M2BZr02uai0"
+  title="How to build your Unity game with Game CI and Github"
+/>
 
 _This video was recorded using an earlier version of the GameCI GitHub Actions for Unity — some
 details (action versions, `Cache` step syntax) are outdated. Treat it as a conceptual walkthrough

@@ -1,4 +1,5 @@
 ---
+description: 'Prefix the Unity Editor process with a command of your choice, such as a lock that lets only one editor run at a time on a self-hosted runner.'
 sidebar_position: 4
 slug: /cli/orchestrate-advanced/launch-wrapper
 ---
@@ -23,7 +24,7 @@ game-ci orchestrate ./my-unity-project \
 ## Scope: The Engine Launch, Not The Build Step
 
 This wraps precisely the point where the engine process itself is spawned — not the surrounding
-build step, and not the whole pipeline phase the way a [middleware](./middleware) hook does. That
+build step, and not the whole pipeline phase the way a [middleware](./02-middleware.mdx) hook does. That
 distinction matters: a middleware `before`/`after` hook runs adjacent to a phase (setup, build,
 pre-build, post-build), while the launch wrapper is applied at the single call site that actually
 invokes the engine binary, inside the host-mode step scripts.
