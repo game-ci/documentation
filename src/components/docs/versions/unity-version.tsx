@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Builds from '@site/src/components/docs/versions/builds/builds';
 import DateTime from '@site/src/components/docs/versions/date-time';
 import ImageJobAdminActions from '@site/src/components/docs/versions/image-job-admin-actions';
@@ -24,8 +24,6 @@ const UnityVersion = ({ data }: Props) => {
     modifiedDate,
   } = data;
 
-  if (status === 'deprecated') return null;
-
   const ciJobStatusToIconMap = {
     created: `${Math.random() < 0.5 ? '👷‍♀️' : '👷‍♂️'}`,
     scheduled: <Spinner type="dots" />,
@@ -37,26 +35,36 @@ const UnityVersion = ({ data }: Props) => {
   };
 
   const [enabled, setEnabled] = useState(false);
+  const animationTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => animationTimers.current.forEach(clearTimeout), []);
+  // Builds are subscribed to once a row is first opened, not for every row in a list.
+  const [hasOpened, setHasOpened] = useState(false);
+
+  const setHeight = (height: (span: HTMLSpanElement) => string) => {
+    const span = spanRef.current;
+    if (span) span.style.height = height(span);
+  };
+  const later = (delayMs: number, step: () => void) => {
+    animationTimers.current.push(setTimeout(step, delayMs));
+  };
 
   const ToggleEnable = () => {
     if (enabled) {
       // Transitions don't work on auto, set height from auto to clientHeight (current height)
-      spanRef.current.style.height = `${spanRef.current.clientHeight}px`;
+      setHeight((span) => `${span.clientHeight}px`);
     }
 
     // Wait for redraw
-    setTimeout(() => {
-      spanRef.current.style.height = `${enabled ? '0' : spanRef.current.scrollHeight}px`;
-    }, 0);
+    later(0, () => setHeight((span) => `${enabled ? '0' : span.scrollHeight}px`));
 
-    if (!enabled)
-      setTimeout(() => {
-        // allow expansion of elements
-        spanRef.current.style.height = 'auto';
-      }, 300);
+    // allow expansion of elements
+    if (!enabled) later(300, () => setHeight(() => 'auto'));
 
     setEnabled(!enabled);
+    setHasOpened(true);
   };
+
+  if (status === 'deprecated') return null;
 
   return (
     <div>
@@ -78,11 +86,13 @@ const UnityVersion = ({ data }: Props) => {
         ref={spanRef}
         className={`block transition-all duration-300 h-0 overflow-hidden ${styles.expandedContentRow}`}
       >
-        <Builds
-          ciJobId={id}
-          repoVersionInfo={repoVersionInfo}
-          editorVersionInfo={editorVersionInfo}
-        />
+        {hasOpened && (
+          <Builds
+            ciJobId={id}
+            repoVersionInfo={repoVersionInfo}
+            editorVersionInfo={editorVersionInfo}
+          />
+        )}
       </span>
     </div>
   );

@@ -61,6 +61,38 @@ test.describe('docker versions page', () => {
     expect(problems).toEqual([]);
   });
 
+  test('renders its title before any script runs', async ({ request }) => {
+    const html = await (await request.get('/docs/docker/versions/')).text();
+
+    expect(html).toContain('<h1 id="supported-editor-versions">Supported Editor Versions</h1>');
+  });
+
+  test('shows build counts that add up', async ({ page }) => {
+    await openVersionsPage(page);
+
+    const labels = ['Total', 'Published', 'In progress', 'Failed'];
+    for (const label of labels) {
+      await expect(
+        page
+          .locator('span')
+          .filter({ hasText: new RegExp(`^${label}:\\s`) })
+          .locator('> strong'),
+      ).toHaveText(/^\d+$/, { timeout: 30_000 });
+    }
+
+    // One snapshot, so a live update between reads cannot make correct counts disagree.
+    const [total, published, inProgress, failed] = await page.evaluate((names) => {
+      const spans = [...document.querySelectorAll('span')];
+      return names.map((name) => {
+        const span = spans.find((element) => element.textContent?.startsWith(`${name}:`));
+        return Number(span?.querySelector(':scope > strong')?.textContent);
+      });
+    }, labels);
+
+    expect(total).toBeGreaterThan(0);
+    expect(published + inProgress + failed).toBe(total);
+  });
+
   test('offers admins a named sign in button', async ({ page }) => {
     await openVersionsPage(page);
 

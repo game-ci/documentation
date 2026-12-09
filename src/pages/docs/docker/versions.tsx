@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Section from '@site/src/components/pages/home/section/section';
+import styles from '@site/src/components/docs/versions/unity-version.module.scss';
 
 const VersionsApp = lazy(() => import('@site/src/components/docs/versions/versions-app'));
 
@@ -15,13 +16,16 @@ export default function VersionsPage(): React.JSX.Element {
     >
       <main style={{ minHeight: '100vh' }}>
         <Section className="!min-h-screen !justify-start">
-          <BrowserOnly fallback={loading}>
-            {() => (
-              <Suspense fallback={loading}>
-                <VersionsApp />
-              </Suspense>
-            )}
-          </BrowserOnly>
+          <div className={styles.versionsPanel}>
+            <h1 id="supported-editor-versions">Supported Editor Versions</h1>
+            <BrowserOnly fallback={loading}>
+              {() => (
+                <Suspense fallback={loading}>
+                  <VersionsApp />
+                </Suspense>
+              )}
+            </BrowserOnly>
+          </div>
         </Section>
       </main>
     </Layout>

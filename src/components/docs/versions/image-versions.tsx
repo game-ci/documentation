@@ -59,9 +59,7 @@ const ImageVersions = ({ versions }: Props) => {
   };
 
   return (
-    <section className={styles.versionsPanel} aria-labelledby="supported-editor-versions">
-      <h1 id="supported-editor-versions">Supported Editor Versions</h1>
-
+    <section className={styles.versionsData} aria-labelledby="supported-editor-versions">
       <div style={headerCardStyle}>
         <div style={toolbarStyle}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

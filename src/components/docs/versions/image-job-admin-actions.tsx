@@ -32,7 +32,7 @@ const buttonStyle: React.CSSProperties = {
   alignItems: 'center',
 };
 
-const ImageJobAdminActions = ({ ciJobId, status }: Props) => {
+const FailedJobAdminActions = ({ ciJobId }: { ciJobId: string }) => {
   const firestore = useFirestore();
   const { data: user } = useUser();
   const notify = useNotification();
@@ -41,7 +41,7 @@ const ImageJobAdminActions = ({ ciJobId, status }: Props) => {
   const ciBuilds = firestore.collection('ciBuilds').where('relatedJobId', '==', ciJobId);
   const { status: buildStatus, data = [] } = useFirestoreCollectionData<BuildRecord>(ciBuilds);
 
-  if (status !== 'failed' || buildStatus === 'loading') return null;
+  if (buildStatus === 'loading') return null;
 
   const failedBuilds = data.filter((build) => build.status === 'failed');
   if (failedBuilds.length === 0) return null;
@@ -113,41 +113,47 @@ const ImageJobAdminActions = ({ ciJobId, status }: Props) => {
   };
 
   return (
-    <SimpleAuthCheck fallback={<span />} requiredClaims={{ admin: true }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 8 }}>
-        {maxedOutBuilds.length > 0 && (
-          <Tooltip
-            content={`Reset ${maxedOutBuilds.length} maxed-out failed build${maxedOutBuilds.length === 1 ? '' : 's'} so Ingeminator can retry them.`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                void runAction('reset', maxedOutBuilds, 'resetFailedBuilds');
-              }}
-              style={buttonStyle}
-              disabled={runningAction !== null}
-            >
-              <MdRestartAlt color={runningAction === 'reset' ? 'orange' : '#b45309'} />
-            </button>
-          </Tooltip>
-        )}
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 8 }}>
+      {maxedOutBuilds.length > 0 && (
         <Tooltip
-          content={`Retry ${failedBuilds.length} failed build${failedBuilds.length === 1 ? '' : 's'} for this image.`}
+          content={`Reset ${maxedOutBuilds.length} maxed-out failed build${maxedOutBuilds.length === 1 ? '' : 's'} so Ingeminator can retry them.`}
         >
           <button
             type="button"
             onClick={() => {
-              void runAction('retry', failedBuilds, 'retryBuild');
+              void runAction('reset', maxedOutBuilds, 'resetFailedBuilds');
             }}
             style={buttonStyle}
             disabled={runningAction !== null}
           >
-            {runningAction === 'retry' ? <Spinner type="spin" /> : <HiOutlineRefresh color="red" />}
+            <MdRestartAlt color={runningAction === 'reset' ? 'orange' : '#b45309'} />
           </button>
         </Tooltip>
-      </span>
-    </SimpleAuthCheck>
+      )}
+      <Tooltip
+        content={`Retry ${failedBuilds.length} failed build${failedBuilds.length === 1 ? '' : 's'} for this image.`}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            void runAction('retry', failedBuilds, 'retryBuild');
+          }}
+          style={buttonStyle}
+          disabled={runningAction !== null}
+        >
+          {runningAction === 'retry' ? <Spinner type="spin" /> : <HiOutlineRefresh color="red" />}
+        </button>
+      </Tooltip>
+    </span>
   );
 };
+
+/** Retry and reset actions on a failed job, for admins: others subscribe to nothing. */
+const ImageJobAdminActions = ({ ciJobId, status }: Props) =>
+  status === 'failed' ? (
+    <SimpleAuthCheck fallback={<span />} requiredClaims={{ admin: true }}>
+      <FailedJobAdminActions ciJobId={ciJobId} />
+    </SimpleAuthCheck>
+  ) : null;
 
 export default ImageJobAdminActions;
