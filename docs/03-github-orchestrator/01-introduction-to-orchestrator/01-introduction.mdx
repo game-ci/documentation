@@ -1,3 +1,7 @@
+---
+description: 'Orchestrator adds remote, scalable builds to standard GameCI. Learn what it adds, which providers it supports and when it helps most.'
+---
+
 # Introduction
 
 GameCI has two layers that work together.
@@ -86,31 +90,31 @@ for provider development, debugging, and direct backend usage.
 
 ## Common Starting Points
 
-| Goal                                 | Start here                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------- |
-| Decide whether you need Orchestrator | [GameCI vs Orchestrator](game-ci-vs-orchestrator)                         |
-| Run an engine build on AWS or K8s    | [Getting Started](getting-started)                                        |
-| Run from a terminal                  | [GameCI CLI](/docs/cli)                                                   |
-| Choose a provider type               | [Provider Types](../providers/overview)                                   |
-| Tune cache behavior                  | [Caching](../advanced-topics/caching)                                     |
-| Keep whole workspaces warm           | [Retained Workspaces](../advanced-topics/caching#retained-workspaces)     |
-| Stream jobs to warm runners          | [Standalone Streaming Hot Runner](../advanced-topics/hot-runner-protocol) |
-| Route across providers               | [Load Balancing](../advanced-topics/load-balancing)                       |
-| Add custom build steps               | [Hooks](../advanced-topics/hooks/container-hooks)                         |
-| Look up inputs                       | [API Reference](../api-reference)                                         |
+| Goal                                 | Start here                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| Decide whether you need Orchestrator | [GameCI vs Orchestrator](./02-game-ci-vs-orchestrator.mdx)                          |
+| Run an engine build on AWS or K8s    | [Getting Started](./03-getting-started.mdx)                                         |
+| Run from a terminal                  | [GameCI CLI](/docs/cli)                                                             |
+| Choose a provider type               | [Provider Types](../05-providers/01-overview.mdx)                                   |
+| Tune cache behavior                  | [Caching](../07-advanced-topics/01-caching.mdx)                                     |
+| Keep whole workspaces warm           | [Retained Workspaces](../07-advanced-topics/01-caching.mdx#retained-workspaces)     |
+| Stream jobs to warm runners          | [Standalone Streaming Hot Runner](../07-advanced-topics/12-hot-runner-protocol.mdx) |
+| Route across providers               | [Load Balancing](../07-advanced-topics/07-load-balancing.mdx)                       |
+| Add custom build steps               | [Hooks](../07-advanced-topics/05-hooks/04-container-hooks.mdx)                      |
+| Look up inputs                       | [API Reference](../05-api-reference.mdx)                                            |
 
 ## Provider Types
 
-| Provider                                  | Description                                              |
-| ----------------------------------------- | -------------------------------------------------------- |
-| [AWS Fargate](../providers/aws)           | Fully managed containers on AWS. No servers to maintain. |
-| [Kubernetes](../providers/kubernetes)     | Run jobs on any Kubernetes cluster.                      |
-| [Local Docker](../providers/local-docker) | Run the same container workflow on a local machine.      |
-| [Local](../providers/local)               | Execute directly on the host machine.                    |
+| Provider                                            | Description                                              |
+| --------------------------------------------------- | -------------------------------------------------------- |
+| [AWS Fargate](../05-providers/02-aws.mdx)           | Fully managed containers on AWS. No servers to maintain. |
+| [Kubernetes](../05-providers/03-kubernetes.mdx)     | Run jobs on any Kubernetes cluster.                      |
+| [Local Docker](../05-providers/04-local-docker.mdx) | Run the same container workflow on a local machine.      |
+| [Local](../05-providers/05-local.mdx)               | Execute directly on the host machine.                    |
 
-Additional provider integrations include [GCP Cloud Run](../providers/gcp-cloud-run),
-[Azure ACI](../providers/azure-aci), [custom providers](../providers/custom-providers), and
-[community providers](../providers/community-providers).
+Additional provider integrations include [GCP Cloud Run](../05-providers/10-gcp-cloud-run.mdx),
+[Azure ACI](../05-providers/11-azure-aci.mdx), [custom providers](../05-providers/06-custom-providers.mdx), and
+[community providers](../05-providers/07-community-providers.mdx).
 
 ## When It Helps Most
 

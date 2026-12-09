@@ -29,7 +29,7 @@ test.describe('landing page', () => {
     await expect(getStarted).toBeVisible();
     await expect(viewOnGithub).toBeVisible();
 
-    await expect(getStarted).toHaveAttribute('href', '/docs/github/getting-started');
+    await expect(getStarted).toHaveAttribute('href', '/docs/github/getting-started/');
     await expect(viewOnGithub).toHaveAttribute('href', 'https://github.com/game-ci');
   });
 

@@ -14,6 +14,7 @@ const config = {
   tagline: 'The fastest and easiest way to automatically test and build your game projects',
   url: 'https://game.ci',
   baseUrl: '/',
+  trailingSlash: true,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   favicon: 'icons/favicon.ico',
@@ -72,12 +73,15 @@ const config = {
             },
             3: {
               label: 'v3',
+              noIndex: true,
             },
             2: {
               label: 'v2',
+              noIndex: true,
             },
             1: {
               label: 'v1',
+              noIndex: true,
             },
           },
           sidebarPath: require.resolve('./sidebars.js'),
@@ -85,6 +89,9 @@ const config = {
           editUrl: 'https://github.com/game-ci/documentation/tree/main/',
         },
         blog: false,
+        sitemap: {
+          ignorePatterns: ['/search/'],
+        },
         googleTagManager: {
           containerId: 'GTM-5CRN6W9',
         },

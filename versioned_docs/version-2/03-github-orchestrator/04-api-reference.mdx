@@ -7,7 +7,7 @@ _You can specify input parameters via any of the following methods._
 - **GitHub Action `with`** _See "Getting Started" examples._
 - **Command Line** _You can specify input parameters via command line._
 - **Environment Variables** _You can specify input parameters via environment variables._
-- **Configuration Override** _[Advanced Topics / Overrides](advanced-topics/configuration-override)_
+- **Configuration Override** _[Advanced Topics / Overrides](./06-advanced-topics/04-configuration-override.mdx)_
 
 ## Modes
 
@@ -118,8 +118,8 @@ Specifies the release branch of Orchestrator to use for remote containers. Accep
 ```
 
 Specifies the name of custom hook or step files to include in workflow. (Accepted Format: see
-"[container hooks](advanced-topics/custom-hooks/container-hooks)
-[command hooks](advanced-topics/custom-hooks/command-hooks)")
+"[container hooks](./06-advanced-topics/04-custom-hooks/04-container-hooks.mdx)
+[command hooks](./06-advanced-topics/04-custom-hooks/03-command-hooks.mdx)")
 
 ### Custom commands from yaml parameters
 
@@ -128,7 +128,7 @@ customJob
 ```
 
 Specifies a custom job to override default build workflow. (Accepted Format: see
-"[advanced topics / custom job](advanced-topics/custom-hooks/custom-job)")
+"[advanced topics / custom job](./06-advanced-topics/04-custom-hooks/01-custom-job.mdx)")
 
 ### Configuration Override
 
@@ -138,14 +138,14 @@ inputPullCommand
 
 Read parameter from command line ouput, such as a secret manager. Must include a `{0}` to inject the
 name of the parameter to pull. (See:
-[Configuration Override](advanced-topics/configuration-override))
+[Configuration Override](./06-advanced-topics/04-configuration-override.mdx))
 
 ```bash
 pullInputList
 ```
 
 List of parameters to apply with `inputPullCommand`. (See:
-[Configuration Override](advanced-topics/configuration-override))
+[Configuration Override](./06-advanced-topics/04-configuration-override.mdx))
 
 ### Aws
 
@@ -190,7 +190,7 @@ Defaults to branch name. Defines the scope for sharing cache entries.
 - maxRetainedWorkspaces
 ```
 
-See: [Advanced Topics / Retained Workspaces](advanced-topics/retained-workspace), enables caching
+See: [Advanced Topics / Retained Workspaces](./06-advanced-topics/02-retained-workspace.mdx), enables caching
 entire project folder.
 
 ### Garbage Collection

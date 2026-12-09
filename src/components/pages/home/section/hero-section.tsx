@@ -36,7 +36,7 @@ const HeroSection = () => (
         <FadeIntoView delay={300}>
           <div className="flex flex-col sm:flex-row gap-4 mt-2">
             <a
-              href="/docs/github/getting-started"
+              href="/docs/github/getting-started/"
               className="cta-filled inline-flex items-center justify-center px-8 py-3 rounded-lg font-semibold bg-[#227d5e] dark:bg-primary-dark hover:bg-[#1b6349] dark:hover:bg-[#2fa37d] hover:shadow-lg transition-all"
             >
               Get started

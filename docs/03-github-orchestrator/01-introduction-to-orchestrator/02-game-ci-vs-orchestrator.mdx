@@ -1,4 +1,5 @@
 ---
+description: 'Standard GameCI and Orchestrator are two levels of the same build system. Learn what each one does and when you need Orchestrator.'
 sidebar_label: GameCI vs Orchestrator
 ---
 
@@ -126,16 +127,16 @@ has only one runner but the host should preserve expensive caches across builds.
 ## Migration Path
 
 1. Start with standard GameCI while the project fits runner limits.
-2. Move to [Local Docker](../providers/local-docker) if you want Orchestrator behavior without cloud
+2. Move to [Local Docker](../05-providers/04-local-docker.mdx) if you want Orchestrator behavior without cloud
    setup.
-3. Add [caching](../advanced-topics/caching) and
-   [retained workspaces](../advanced-topics/caching#retained-workspaces) when import time becomes
+3. Add [caching](../07-advanced-topics/01-caching.mdx) and
+   [retained workspaces](../07-advanced-topics/01-caching.mdx#retained-workspaces) when import time becomes
    the bottleneck.
-4. Add [Standalone Streaming Hot Runner](../advanced-topics/hot-runner-protocol) when warm editor
+4. Add [Standalone Streaming Hot Runner](../07-advanced-topics/12-hot-runner-protocol.mdx) when warm editor
    iteration matters.
-5. Move the provider to [AWS](../providers/aws) or [Kubernetes](../providers/kubernetes) when you
+5. Move the provider to [AWS](../05-providers/02-aws.mdx) or [Kubernetes](../05-providers/03-kubernetes.mdx) when you
    need elastic capacity.
-6. Add [load balancing](../advanced-topics/load-balancing) when self-hosted capacity and cloud
+6. Add [load balancing](../07-advanced-topics/07-load-balancing.mdx) when self-hosted capacity and cloud
    fallback need to work together.
 
 ## Rule Of Thumb

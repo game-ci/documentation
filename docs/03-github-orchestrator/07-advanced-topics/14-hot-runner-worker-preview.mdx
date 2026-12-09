@@ -1,4 +1,5 @@
 ---
+description: 'Preview an experimental Unity Editor worker from the GameCI Editor Tools package that keeps an editor process warm between local build jobs.'
 sidebar_position: 14
 ---
 
@@ -6,7 +7,7 @@ sidebar_position: 14
 
 The [GameCI Editor Tools package](https://github.com/game-ci/game-ci-editor-tools) includes an experimental Unity Editor worker that can keep an editor process warm between local build jobs. This page covers the package's current preview and first-use workflow.
 
-> **Preview status:** This worker is for local evaluation and custom integrations. It is not an Orchestrator provider and does not implement the Streaming Runner protocol described in [Streaming Runner](hot-runner-protocol). Runner registration, workspace synchronization, artifact transfer, and CLI/Orchestrator dispatch are not included.
+> **Preview status:** This worker is for local evaluation and custom integrations. It is not an Orchestrator provider and does not implement the Streaming Runner protocol described in [Streaming Runner](./12-hot-runner-protocol.mdx). Runner registration, workspace synchronization, artifact transfer, and CLI/Orchestrator dispatch are not included.
 
 ## Install and start
 
@@ -81,4 +82,4 @@ curl -X POST http://127.0.0.1:9090/shutdown
 - The HTTP service has no authentication or TLS. Its safe default is loopback-only.
 - The worker's transport and data contract differ from the CLI Hot Runner service. The preview endpoints cannot currently be configured as an Orchestrator runner.
 
-For the intended future protocol and streaming workspace model, see [Streaming Runner](hot-runner-protocol). Use the [GameCI CLI documentation](/docs/cli) for supported Orchestrator builds.
+For the intended future protocol and streaming workspace model, see [Streaming Runner](./12-hot-runner-protocol.mdx). Use the [GameCI CLI documentation](/docs/cli) for supported Orchestrator builds.

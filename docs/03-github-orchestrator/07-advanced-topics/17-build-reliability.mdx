@@ -1,4 +1,5 @@
 ---
+description: 'Harden Unity CI builds against git corruption on persistent runners, Windows file system issues and other common causes of failed builds.'
 sidebar_position: 17
 ---
 
@@ -274,7 +275,7 @@ Recovery decisions use independent retry budgets per failure type. A licensing r
 does not consume the budget for PackageCache cleanup or crash recovery.
 
 For the broader failure-handling model across providers, caches, runner startup, engine execution,
-artifacts, and cleanup, see [Failures and Diagnostics](failures-and-diagnostics).
+artifacts, and cleanup, see [Failures and Diagnostics](./21-failures-and-diagnostics.mdx).
 
 ### Selective Library Cleanup
 

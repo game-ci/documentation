@@ -1,4 +1,5 @@
 ---
+description: 'Build Unity projects at extreme scale with Orchestrator: repositories over 100 GB, more than 500,000 assets and very large Library folders.'
 sidebar_position: 15
 ---
 
@@ -99,7 +100,7 @@ The cache lifecycle for a Library folder:
 
 This eliminates the archive/upload/download/extract cycle entirely for builds running on retained
 storage. Remote cache fallback (S3, GCS, Azure Blob via rclone) is a separate mechanism (see
-[Storage](storage)) for cold runners that do not have local cache access.
+[Storage](./08-storage.mdx)) for cold runners that do not have local cache access.
 
 | `localCacheMode` | Library Restore/Save Time         | Suitable For                                        |
 | ---------------- | --------------------------------- | --------------------------------------------------- |
@@ -111,7 +112,7 @@ storage. Remote cache fallback (S3, GCS, Azure Blob via rclone) is a separate me
 same-volume rename is what makes the move O(1). A cross-volume rename fails at the OS level, so
 point `localCacheRoot` at a path on the same drive as the workspace, or use `copy-directory` when
 that cannot be guaranteed. Fallback-key restores (see
-[Fallback Keys](build-services#fallback-keys)) are always copied rather than moved, regardless of
+[Fallback Keys](./10-build-services.mdx#fallback-keys)) are always copied rather than moved, regardless of
 `localCacheMode`, so the original cache entry is left intact for other builds.
 
 ## Custom LFS Transfer Agents
@@ -148,7 +149,7 @@ submodules. A project with 30 submodules where any given build target needs 8 wa
 bandwidth initializing the other 22.
 
 Submodule profiles define exactly which submodules to initialize for a given build context. See the
-[Monorepo Support](monorepo-support) page for full profile format and configuration.
+[Monorepo Support](./16-monorepo-support.mdx) page for full profile format and configuration.
 
 For large projects, the key practice is keeping each build target's profile minimal:
 
@@ -171,7 +172,7 @@ the active submodule set rather than the total repository size.
 ## Incremental Sync
 
 For projects where even a targeted LFS pull is expensive, incremental sync avoids full re-clones
-entirely. See [Standalone Streaming Hot Runner](hot-runner-protocol#incremental-sync) for the full
+entirely. See [Standalone Streaming Hot Runner](./12-hot-runner-protocol.mdx#incremental-sync) for the full
 runner and sync model.
 
 The two strategies most relevant to large projects:
@@ -220,7 +221,7 @@ guarantee.
 `timeout-minutes` on the GitHub Actions job itself to account for cold-start scenarios, even when
 warm builds are expected. The first build after a runner restart will be cold. Separately,
 `gcTimeoutMinutes` forces a garbage-collection pass if a build overruns that many minutes (see
-[Build Reliability](build-reliability)) — it is a cache-hygiene safety net, not a job timeout.
+[Build Reliability](./17-build-reliability.mdx)) — it is a cache-hygiene safety net, not a job timeout.
 
 ```yaml
 jobs:

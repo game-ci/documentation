@@ -6,10 +6,16 @@ import TheTeamSection from '@site/src/components/pages/about-us/section/the-team
 
 export default function About(): React.JSX.Element {
   return (
-    <Layout wrapperClassName="text-brand-text-light dark:text-brand-text-dark bg-brand-background-light dark:bg-brand-background-dark">
-      <HeaderSection />
-      <OurStory />
-      <TheTeamSection />
+    <Layout
+      title="About us"
+      description="Meet the open source community behind GameCI: how the project started, who maintains it and how game developers around the world help build it."
+      wrapperClassName="text-brand-text-light dark:text-brand-text-dark bg-brand-background-light dark:bg-brand-background-dark"
+    >
+      <main>
+        <HeaderSection />
+        <OurStory />
+        <TheTeamSection />
+      </main>
     </Layout>
   );
 }

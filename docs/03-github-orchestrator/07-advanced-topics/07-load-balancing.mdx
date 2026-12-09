@@ -1,3 +1,7 @@
+---
+description: "Route Unity builds across providers with Orchestrator's built-in load balancing, which checks runner availability before choosing one."
+---
+
 # Load Balancing
 
 Orchestrator can intelligently route builds across providers. Built-in load balancing checks runner
@@ -455,7 +459,7 @@ the routing decision and build result together in the GitHub Actions UI.
 
 ## Async Mode and Load Balancing
 
-The [`asyncOrchestrator`](../api-reference#github-integration) parameter is essential for effective
+The [`asyncOrchestrator`](../05-api-reference.mdx#github-integration) parameter is essential for effective
 load balancing of long builds. When enabled, the action dispatches the build and returns immediately
 
 - no runner minutes wasted waiting.
@@ -523,11 +527,11 @@ jobs:
   logic.
 - **Always use async for long builds** - Combining `asyncOrchestrator: true` with
   `githubCheck: true` keeps your routing step fast and gives you build status on the PR page.
-- **Cache keys are provider-independent** - The [`cacheKey`](../api-reference#caching) parameter
+- **Cache keys are provider-independent** - The [`cacheKey`](../05-api-reference.mdx#caching) parameter
   works the same across all providers, so builds routed to different providers can still share
   caches if they use the same storage backend.
 - **Test routing logic** - Temporarily disable your self-hosted runner to verify that routing works
   before you need it in production.
 - **Custom providers** - The same routing patterns work with
-  [custom providers](../providers/custom-providers). Set `providerStrategy` to a GitHub repo or NPM
+  [custom providers](../05-providers/06-custom-providers.mdx). Set `providerStrategy` to a GitHub repo or NPM
   package and Orchestrator loads it dynamically.

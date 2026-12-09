@@ -20,9 +20,9 @@ interface PlatformItem {
 }
 
 const ciPlatforms: PlatformItem[] = [
-  { label: 'GitHub Actions', icon: SiGithub, href: '/docs/github/getting-started' },
-  { label: 'GitLab CI', icon: SiGitlab, href: '/docs/gitlab/getting-started' },
-  { label: 'CircleCI', icon: SiCircleci, href: '/docs/circleci/getting-started' },
+  { label: 'GitHub Actions', icon: SiGithub, href: '/docs/github/getting-started/' },
+  { label: 'GitLab CI', icon: SiGitlab, href: '/docs/gitlab/getting-started/' },
+  { label: 'CircleCI', icon: SiCircleci, href: '/docs/circleci/getting-started/' },
 ];
 
 const buildTargets: PlatformItem[] = [

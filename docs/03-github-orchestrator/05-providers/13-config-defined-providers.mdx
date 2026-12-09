@@ -1,3 +1,7 @@
+---
+description: 'Add an Orchestrator provider with nothing but a YAML or JSON file, using config-defined providers.'
+---
+
 # Config-Defined Providers
 
 Use a config-defined provider when you want to add an Orchestrator provider with only YAML or JSON.
@@ -29,9 +33,9 @@ graph LR
 | Engine plugin           | Add or override how a game engine command is detected and executed.      |
 
 Use a config-defined provider first when shell commands are enough. Move to the
-[CLI provider protocol](cli-provider-protocol) when the provider needs richer request parsing,
+[CLI provider protocol](./12-cli-provider-protocol.mdx) when the provider needs richer request parsing,
 streaming control, polling, or robust error handling. Move to
-[TypeScript custom providers](custom-providers) when the provider should share code with
+[TypeScript custom providers](./06-custom-providers.mdx) when the provider should share code with
 Orchestrator internals.
 
 ## Quick Start
@@ -242,7 +246,7 @@ lifecycle:
 ```
 
 If you need to replace the generated engine command itself, use an
-[engine plugin](../advanced-topics/engine-plugins) or a `customJob` instead.
+[engine plugin](../07-advanced-topics/18-engine-plugins.mdx) or a `customJob` instead.
 
 ## Failure Behavior
 
@@ -262,7 +266,7 @@ thin lifecycle map.
 
 ## Related
 
-- [Provider Types](overview) - choose an execution backend
-- [CLI Provider Protocol](cli-provider-protocol) - write providers in any language
-- [Custom Providers](custom-providers) - TypeScript and JavaScript provider modules
-- [Engine Plugins](../advanced-topics/engine-plugins) - add or override engine behavior
+- [Provider Types](./01-overview.mdx) - choose an execution backend
+- [CLI Provider Protocol](./12-cli-provider-protocol.mdx) - write providers in any language
+- [Custom Providers](./06-custom-providers.mdx) - TypeScript and JavaScript provider modules
+- [Engine Plugins](../07-advanced-topics/18-engine-plugins.mdx) - add or override engine behavior

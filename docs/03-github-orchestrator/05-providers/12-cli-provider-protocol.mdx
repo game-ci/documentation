@@ -1,3 +1,7 @@
+---
+description: 'Write Orchestrator providers in any language, such as Go, Python, Rust or shell, as long as it can read stdin and write stdout.'
+---
+
 # CLI Provider Protocol
 
 Write orchestrator providers in **any language** - Go, Python, Rust, shell, or anything that can
@@ -5,7 +9,7 @@ read stdin and write stdout. The CLI provider protocol uses JSON messages over s
 subcommand as the first argument.
 
 If your provider only needs to run fixed lifecycle commands from YAML or JSON, start with
-[Config-Defined Providers](config-defined-providers). Use the CLI provider protocol when an
+[Config-Defined Providers](./13-config-defined-providers.mdx). Use the CLI provider protocol when an
 executable needs to parse structured requests, maintain more control over streaming output, or wrap
 logic that is too complex for a configuration file.
 
@@ -180,16 +184,16 @@ Make it executable and point `providerExecutable` at it:
 | Distribution  | File in your repo       | Any executable        | GitHub, NPM, local path |
 | Dependencies  | Shell and called tools  | None (self-contained) | Node.js runtime         |
 
-Use [config-defined providers](config-defined-providers) when shell commands are enough. Use CLI
+Use [config-defined providers](./13-config-defined-providers.mdx) when shell commands are enough. Use CLI
 providers when you want to write in a non-TypeScript language, need to wrap an existing tool, or
 want a self-contained executable with no Node.js dependency.
 
-Use [TypeScript custom providers](custom-providers) when you want direct access to the
+Use [TypeScript custom providers](./06-custom-providers.mdx) when you want direct access to the
 BuildParameters object and orchestrator internals.
 
 ## Related
 
-- [Config-Defined Providers](config-defined-providers) - YAML and JSON provider definitions
-- [Custom Providers](custom-providers) - TypeScript provider plugin system
+- [Config-Defined Providers](./13-config-defined-providers.mdx) - YAML and JSON provider definitions
+- [Custom Providers](./06-custom-providers.mdx) - TypeScript provider plugin system
 - [Build Services](/docs/github-orchestrator/advanced-topics/build-services) - Submodule profiles,
   caching, LFS agents, hooks

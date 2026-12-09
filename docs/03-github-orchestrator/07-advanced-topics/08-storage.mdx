@@ -1,3 +1,7 @@
+---
+description: 'How Orchestrator handles project files, Git LFS assets, build output and caches during a build, and where each of them is stored.'
+---
+
 # Storage
 
 Orchestrator manages three categories of files during a build: **project files** (your Unity project
@@ -24,7 +28,7 @@ Your Unity project is cloned into the build container at `/data/{buildGuid}/repo
 handles Git and LFS automatically:
 
 1. **Shallow clone** - The repository is cloned with `--depth` controlled by the
-   [`cloneDepth`](../api-reference#git-synchronization) parameter (default: 50).
+   [`cloneDepth`](../05-api-reference.mdx#git-synchronization) parameter (default: 50).
 2. **LFS pull** - Git LFS is installed and configured inside the container. LFS files are pulled
    after the clone completes.
 3. **LFS hashing** - Orchestrator generates `.lfs-assets-guid` and `.lfs-assets-guid-sum` files to
@@ -32,7 +36,7 @@ handles Git and LFS automatically:
 
 For retained workspaces, the project folder persists between builds at
 `/data/{lockedWorkspace}/repo/` instead of being cloned fresh each time. See
-[Retained Workspaces](caching#retained-workspaces) for details.
+[Retained Workspaces](./01-caching.mdx#retained-workspaces) for details.
 
 ### Build Output
 
@@ -40,7 +44,7 @@ After Unity finishes building, the compiled output lives at `/data/{buildGuid}/r
 Orchestrator archives this folder as `build-{buildGuid}.tar` (or `.tar.lz4` with compression
 enabled).
 
-To export build artifacts out of the container, use [container hooks](hooks/container-hooks). The
+To export build artifacts out of the container, use [container hooks](./05-hooks/04-container-hooks.mdx). The
 most common approach is the built-in S3 or rclone upload hooks:
 
 ```yaml
@@ -51,7 +55,7 @@ containerHookFiles: aws-s3-upload-build
 containerHookFiles: rclone-upload-build
 ```
 
-See [Built-In Hooks](hooks/built-in-hooks) for all available hooks.
+See [Built-In Hooks](./05-hooks/05-built-in-hooks.mdx) for all available hooks.
 
 ### Structured Build Outputs
 
@@ -114,7 +118,7 @@ Orchestrator caches two things between builds to speed up subsequent runs:
 | Library cache | Unity's `Library/` folder (imported assets) | `/data/cache/{cacheKey}/Library/` |
 | Build cache   | Previous build output                       | `/data/cache/{cacheKey}/build/`   |
 
-Caches are scoped by the [`cacheKey`](../api-reference#caching) parameter, which defaults to the
+Caches are scoped by the [`cacheKey`](../05-api-reference.mdx#caching) parameter, which defaults to the
 branch name. Builds on the same branch share a cache.
 
 After a build completes, Orchestrator runs `remote-cli-post-build` which:
@@ -196,7 +200,7 @@ useCompressionStrategy: false
 
 ## Workspace Locking
 
-When using [retained workspaces](caching#retained-workspaces), Orchestrator uses distributed locking
+When using [retained workspaces](./01-caching.mdx#retained-workspaces), Orchestrator uses distributed locking
 to ensure only one build occupies a workspace at a time. Locks are stored in the configured storage
 provider:
 
@@ -208,7 +212,7 @@ the lock is released. If all workspaces are locked, the build falls back to stan
 
 ## Large Packages
 
-The [`useLargePackages`](../api-reference#build-options) parameter optimizes storage for Unity
+The [`useLargePackages`](../05-api-reference.mdx#build-options) parameter optimizes storage for Unity
 packages containing "LargePackage" in `manifest.json`. When enabled, these packages are redirected
 to a shared folder so multiple builds with the same cache key share one copy instead of duplicating
 data.
@@ -246,7 +250,7 @@ and cache data.
 
 For the full list of storage-related parameters, see the API Reference:
 
-- [Storage](../api-reference#storage) - `storageProvider`, `rcloneRemote`
-- [Caching](../api-reference#caching) - `cacheKey`, `maxRetainedWorkspaces`
-- [Build Options](../api-reference#build-options) - `useCompressionStrategy`, `useLargePackages`
-- [AWS](../api-reference#aws) - `awsStackName`, `awsS3Endpoint`
+- [Storage](../05-api-reference.mdx#storage) - `storageProvider`, `rcloneRemote`
+- [Caching](../05-api-reference.mdx#caching) - `cacheKey`, `maxRetainedWorkspaces`
+- [Build Options](../05-api-reference.mdx#build-options) - `useCompressionStrategy`, `useLargePackages`
+- [AWS](../05-api-reference.mdx#aws) - `awsStackName`, `awsS3Endpoint`
