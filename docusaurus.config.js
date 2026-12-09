@@ -28,6 +28,7 @@ const config = {
 
   plugins: [
     ['docusaurus-plugin-sass', {}],
+    [require.resolve('./plugins/idle-google-tag-manager'), { containerId: 'GTM-5CRN6W9' }],
     async function tailwindcss(context, options) {
       return {
         name: 'docusaurus-tailwindcss',
@@ -89,9 +90,6 @@ const config = {
         blog: false,
         sitemap: {
           ignorePatterns: ['/search/'],
-        },
-        googleTagManager: {
-          containerId: 'GTM-5CRN6W9',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
