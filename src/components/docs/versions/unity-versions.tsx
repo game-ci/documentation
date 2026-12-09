@@ -59,7 +59,7 @@ const UnityVersions = ({ selectedRepoVersion, searchQuery, statusFilter }: Props
   const hasFilters = searchQuery || statusFilter !== 'all';
 
   return (
-    <main>
+    <div>
       {hasFilters && !isLoading && (
         <p style={{ opacity: 0.6, fontSize: '0.85em' }}>
           Showing {filtered.length} of {listed.length} versions
@@ -82,7 +82,7 @@ const UnityVersions = ({ selectedRepoVersion, searchQuery, statusFilter }: Props
               <MajorEditorVersion key={major} versionString={major} versions={jobs} />
             ))}
       </div>
-    </main>
+    </div>
   );
 };
 

@@ -20,7 +20,7 @@ Follow these steps if you are using Unity's _free_ version.
 
 Personal licenses have no serial key. The orb extracts it from your Unity license file (`.ulf`).
 
-#### Getting the license file
+### Getting the license file
 
 1. Install [Unity Hub](https://unity.com/download) on your machine and log in with the Unity account
    you want to use in CI.
@@ -34,7 +34,7 @@ Personal licenses have no serial key. The orb extracts it from your Unity licens
    The license isn't tied to an operating system: you can get it on Windows or macOS and use it in
    Ubuntu jobs.
 
-#### Encoding the license
+### Encoding the license
 
 CircleCI environment variables work best on a single line, so encode the file to base64:
 
@@ -45,7 +45,7 @@ base64 -w 0 Unity_lic.ulf
 base64 -i Unity_lic.ulf
 ```
 
-#### Configuring your Context
+### Configuring your Context
 
 1. Navigate to [CircleCI](https://app.circleci.com/) ⇢ `Organization Settings` ⇢ `Contexts` ⇢
    `Create Context` and choose a name for your context (e.g. `unity`). Alternatively, open an

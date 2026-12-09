@@ -7,7 +7,7 @@ module.exports = {
     {
       types: ['comment', 'prolog', 'doctype', 'cdata'],
       style: {
-        color: 'rgb(98, 114, 164)',
+        color: '#8692b9',
       },
     },
     {

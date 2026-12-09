@@ -19,7 +19,7 @@ By default, the test runner will run both `playmode` and `editmode` tests.
 
 Create or edit the file called `.github/workflows/main.yml` and add a job to it.
 
-#### Personal license
+### Personal license
 
 Personal licenses require a one-time manual activation step.
 
@@ -40,7 +40,7 @@ Then, define the test step as follows:
     githubToken: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-#### Professional license
+### Professional license
 
 Make sure you have set up these variables in the activation step.
 
@@ -244,7 +244,7 @@ By default, Test Runner outputs its results to a folder named `artifacts`.
 
 Test results can now be downloaded as `Artifacts` in the `Actions` tab.
 
-#### Specifying artifacts folder
+### Specifying artifacts folder
 
 You can specify a different `artifactsPath` in the test runner and reference this path using the
 `id` of the test step.
@@ -332,7 +332,7 @@ while `restore-keys` restores the most recent one.
 
 Below options can be specified under `with:` for the `unity-test-runner` action.
 
-#### unityVersion
+### unityVersion
 
 Version of Unity to use for testing the project. Use "auto" to get from your
 ProjectSettings/ProjectVersion.txt. ⚠️ If testing a Unity Package, this field is required and cannot
@@ -340,7 +340,7 @@ be set to "auto".
 
 _**required:** `false`_ _**default:** `auto`_
 
-#### customImage
+### customImage
 
 Specific docker image that should be used for testing the project. If packageMode is true, this
 image must have [`jq`](https://jqlang.github.io/jq/) installed.
@@ -353,14 +353,14 @@ image must have [`jq`](https://jqlang.github.io/jq/) installed.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### projectPath
+### projectPath
 
 Specify the path to your Unity project or package to be tested. The path should be relative to the
 root of your project.
 
 _**required:** `false`_ _**default:** `<your project root>`_
 
-#### customParameters
+### customParameters
 
 Custom parameters to configure the test runner.
 
@@ -380,7 +380,7 @@ Parameters without a value will be considered booleans (with a value of true).
 
 _**required:** `false`_ _**default:** `""`_
 
-#### testMode
+### testMode
 
 The type of tests to be run by the test runner.
 
@@ -391,7 +391,7 @@ run.
 
 _**required:** `false`_ _**default:** `All`_
 
-#### artifactsPath
+### artifactsPath
 
 Path where the test results should be stored.
 
@@ -399,7 +399,7 @@ In this folder a folder will be created for every test mode.
 
 _**required:** `false`_ _**default:** `artifacts`_
 
-#### coverageEnabled
+### coverageEnabled
 
 Whether to pass `-enableCodeCoverage` to the Unity editor at all. Code coverage instrumentation is
 on by default, matching earlier behavior, but it has been the root cause of crashes and compile
@@ -410,7 +410,7 @@ coverage results.
 
 _**required:** `false`_ _**default:** `true`_
 
-#### coverageOptions
+### coverageOptions
 
 Options for configuring code coverage, this configures the `-coverageOptions` parameter described
 unity's CodeCoverage documentation:
@@ -435,7 +435,7 @@ covered to the `assemblyFilters` option.
 _**required:** `false`_ _**default:**
 `generateAdditionalMetrics;generateHtmlReport;generateBadgeReport`_
 
-#### useHostNetwork
+### useHostNetwork
 
 Initializes Docker using the host network.
 
@@ -445,7 +445,7 @@ Options are: `true`, `false`
 
 _**required:** `false`_ _**default:** `false`_
 
-#### sshAgent
+### sshAgent
 
 SSH Agent path to forward to the container.
 
@@ -453,7 +453,7 @@ This is useful if your manifest has a dependency on a private GitHub repo.
 
 _**required:** `false`_ _**default:** ``_
 
-#### sshPublicKeysDirectoryPath
+### sshPublicKeysDirectoryPath
 
 SSH directory path to mount in the container on `~/.ssh`. Must be used with `sshAgent`.
 
@@ -465,7 +465,7 @@ use multiple SSH deploy keys.
 
 _**required:** `false`_ _**default:** ``_
 
-#### gitPrivateToken
+### gitPrivateToken
 
 GitHub Private Access Token (PAT) to pull from GitHub.
 
@@ -473,7 +473,7 @@ This is useful if your manifest has a dependency on a private GitHub repo.
 
 _**required:** `false`_ _**default:** ``_
 
-#### githubToken
+### githubToken
 
 Token to authorize access to the GitHub REST API. If provided, a check run will be created with the
 test results.
@@ -489,7 +489,7 @@ on
 
 _**required:** `false`_ _**default:** ``_
 
-#### checkName
+### checkName
 
 Name for the check run that is created when a github token is provided.
 
@@ -498,7 +498,7 @@ unity versions.
 
 _**required:** `false`_ _**default:** `Test Results`_
 
-#### packageMode
+### packageMode
 
 Whether the tests are being run for a Unity package instead of a Unity project.
 
@@ -512,7 +512,7 @@ See [Testing Unity packages](#testing-unity-packages) for more information.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### scopedRegistryUrl
+### scopedRegistryUrl
 
 The Url of the UPM registry to use for resolving package dependencies. Only applicable if
 packageMode is true. When setting this value, you must also provide
@@ -520,7 +520,7 @@ packageMode is true. When setting this value, you must also provide
 
 _**required:** `false`_ _**default:** `false`_
 
-#### registryScopes
+### registryScopes
 
 Defines the scopes of a registry and its associated packages, see
 [the Unity Documentation](https://docs.unity3d.com/Manual/upm-scoped.html]) for further information
@@ -530,14 +530,14 @@ NOTE: Required if scopedRegistry is set, otherwise ignored.
 
 _**required:** `false`_ _**default:** `false`_
 
-#### dockerCpuLimit
+### dockerCpuLimit
 
 Number of CPU cores to assign to the Docker container. Defaults to all available cores when no value
 is specified. Can accept fractional values, e.g., 0.5 for half of a CPU core's execution time.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### dockerMemoryLimit
+### dockerMemoryLimit
 
 Amount of memory to assign to the Docker container. Defaults to 95% of total system memory rounded
 down to the nearest megabyte on Linux and 80% on Windows. If the platform is unrecognized, it
@@ -549,7 +549,7 @@ defaults to 75% of total system memory. To manually specify a value, use the for
 
 _**required:** `false`_ _**default:** `""`_
 
-#### dockerIsolationMode
+### dockerIsolationMode
 
 Isolation mode to use for the Docker container when running on Windows. Can be one of:
 
@@ -560,7 +560,7 @@ Isolation mode to use for the Docker container when running on Windows. Can be o
 
 _**required:** `false`_ _**default:** `"default"`_
 
-#### containerRegistryRepository
+### containerRegistryRepository
 
 Container registry and repository to pull the image from. Only applicable if `customImage` is not
 set.
@@ -571,7 +571,7 @@ editor version and target platform. Accepts images from other registries too, fo
 
 _**required:** `false`_ _**default:** `"unityci/editor"`_
 
-#### containerRegistryImageVersion
+### containerRegistryImageVersion
 
 Container registry image version. Only applicable if `customImage` is not set.
 
@@ -580,7 +580,7 @@ version numbering for custom built and maintained registries.
 
 _**required:** `false`_ _**default:** `"3"`_
 
-#### runAsHostUser
+### runAsHostUser
 
 Run the container as the host user based on the file permissions of the cloned project that gets
 mounted to the container. This is useful if you are using a self-hosted runner and need the
@@ -605,14 +605,14 @@ fail on any UID/GID the image already has, including `ubuntu`, with
 
 _**required:** `false`_ _**default:** `false`_
 
-#### chownFilesTo
+### chownFilesTo
 
 User and optionally group (user or user:group or uid:gid) to give ownership of the resulting build
 artifacts.
 
 _**required:** `false`_ _**default:** `""`_
 
-#### unityLicensingServer
+### unityLicensingServer
 
 Sets the url to a Unity license server for acquiring a floating license. The license is acquired
 before the tests run and returned after. See [Activation](/docs/github/activation) for details.

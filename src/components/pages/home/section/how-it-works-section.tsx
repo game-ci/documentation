@@ -34,7 +34,10 @@ const HowItWorksSection = () => (
               <div className="w-14 h-14 rounded-full bg-primary-light dark:bg-primary-dark text-white flex items-center justify-center text-xl font-bold mb-4">
                 {step.number}
               </div>
-              <step.icon className="text-2xl text-primary-light dark:text-primary-dark mb-2" />
+              <step.icon
+                aria-hidden
+                className="text-2xl text-primary-light dark:text-primary-dark mb-2"
+              />
               <h3 className="text-xl font-semibold text-brand-text-light dark:text-brand-text-dark mb-2">
                 {step.title}
               </h3>

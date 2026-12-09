@@ -9,7 +9,7 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2b896a;
+  --ifm-color-primary: #267a5e;
   --ifm-color-primary-dark: #305a48;
   --ifm-color-primary-darker: #2d5544;
   --ifm-color-primary-darkest: #254638;
@@ -56,15 +56,12 @@
   background-color: rgba(0, 0, 0, 0.3);
 }
 
-/* text-soft */
-@layer base {
-  p {
-    opacity: 0.9;
-  }
-}
-
 .footer {
   --ifm-footer-background-color: #373445;
+}
+
+.footer__copyright a {
+  color: var(--brand-primary);
 }
 
 /* Override Infima link colours on CTA buttons (unlayered to beat Infima cascade) */
@@ -103,4 +100,12 @@ section.even-section:nth-of-type(even) {
     font-size: 0.75rem;
     line-height: 1.4;
   }
+}
+
+/* Links in running text are underlined, so they stand out from the text by more than colour. */
+.markdown :is(p, li, td, blockquote) a,
+main p a,
+.footer__copyright a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }

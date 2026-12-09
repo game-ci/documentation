@@ -3,9 +3,7 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const { themes } = require('prism-react-renderer');
-
-const lightCodeTheme = themes.github;
+const lightCodeTheme = require('./src/github-accessible-code-theme');
 const darkCodeTheme = require('./src/dracula-custom-code-theme');
 
 /** @type {import('@docusaurus/types').Config} */

@@ -51,7 +51,10 @@ const PlatformGrid = ({ subtitle, items, delayOffset }: PlatformGridProps) => (
       {items.map((item, index) => {
         const card = (
           <div className="flex flex-col items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-lg border border-gray-200 dark:border-gray-700 bg-background-highlight-light dark:bg-background-highlight-dark p-4 hover:shadow-lg transition-shadow duration-300">
-            <item.icon className="text-3xl md:text-4xl text-primary-light dark:text-primary-dark mb-2" />
+            <item.icon
+              aria-hidden
+              className="text-3xl md:text-4xl text-primary-light dark:text-primary-dark mb-2"
+            />
             <span className="text-sm font-medium text-brand-text-light/80 dark:text-brand-text-dark/80 text-center">
               {item.label}
             </span>
