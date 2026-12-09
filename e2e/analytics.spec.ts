@@ -30,16 +30,30 @@ test.describe('analytics', () => {
     expect(timing.scriptStart).toBeGreaterThanOrEqual(timing.loadEnd);
   });
 
-  test('keeps the page view queued from the start of the visit', async ({ page }) => {
+  test('queues the page view before Tag Manager loads', async ({ page }) => {
+    // Hold the idle callback, so the page can be inspected before Tag Manager loads.
+    await page.addInitScript(() => {
+      const held = window as unknown as { releaseIdle?: () => void };
+      window.requestIdleCallback = ((callback: IdleRequestCallback) => {
+        held.releaseIdle = () => callback({ didTimeout: false, timeRemaining: () => 50 });
+        return 1;
+      }) as typeof window.requestIdleCallback;
+    });
     await page.goto('/');
-    await page.waitForFunction(() => (window as { tagManagerRan?: boolean }).tagManagerRan);
+    await page.waitForFunction(() => 'releaseIdle' in window);
 
-    const start = await page.evaluate(() =>
-      (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer.find(
+    const queued = await page.evaluate(() => ({
+      start: (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer.find(
         (entry) => entry.event === 'gtm.js',
       ),
-    );
-    expect(start?.['gtm.start']).toBeLessThan(Date.now());
+      tagManagerScripts: document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]')
+        .length,
+    }));
+    expect(queued.start?.['gtm.start']).toEqual(expect.any(Number));
+    expect(queued.tagManagerScripts).toBe(0);
     expect(await page.locator('noscript').innerHTML()).toContain('ns.html?id=GTM-5CRN6W9');
+
+    await page.evaluate(() => (window as unknown as { releaseIdle: () => void }).releaseIdle());
+    await page.waitForFunction(() => (window as { tagManagerRan?: boolean }).tagManagerRan);
   });
 });
