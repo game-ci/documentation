@@ -12,7 +12,7 @@ const DockerImageLink = ({ imageRepo, imageName, imageTag }: Props) => {
   return (
     <Tooltip content="Dockerhub Image">
       <a
-        aria-label="Image url"
+        aria-label={`Open ${imageRepo}/${imageName}:${imageTag} on Docker Hub`}
         target="_blank"
         rel="noreferrer"
         href={
@@ -21,7 +21,7 @@ const DockerImageLink = ({ imageRepo, imageName, imageTag }: Props) => {
         }
         className="align-middle ml-2 text-blue-600"
       >
-        <SiDocker />
+        <SiDocker aria-hidden />
       </a>
     </Tooltip>
   );

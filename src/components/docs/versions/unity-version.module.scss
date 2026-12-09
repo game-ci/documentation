@@ -3,7 +3,12 @@
 }
 
 .majorEditorVersion {
-  > button {
+  .majorHeading {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  .majorHeading > button {
     display: block;
     background-color: transparent;
     border: none;

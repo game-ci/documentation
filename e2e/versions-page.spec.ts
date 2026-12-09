@@ -23,7 +23,11 @@ const openVersionsPage = async (page: Page) => {
   await expect(page.getByText('Fetching versions...')).toHaveCount(0, { timeout: 30_000 });
 };
 
-const majorVersionButtons = (page: Page) => page.locator('[class*=majorEditorVersion] > button');
+const majorVersionButtons = (page: Page) =>
+  page
+    .locator('[class*=majorEditorVersion]')
+    .getByRole('heading', { level: 2 })
+    .getByRole('button');
 
 const editorVersionRows = (page: Page) => page.locator('[class*=versionButton]');
 

@@ -68,7 +68,7 @@ const UnityVersions = ({ selectedRepoVersion, searchQuery, statusFilter }: Props
 
       {failures.length > 0 && (
         <>
-          <h3>Current failures</h3>
+          <h2>Current failures</h2>
           {failures.map((version) => (
             <UnityVersion key={version.NO_ID_FIELD} data={version} />
           ))}

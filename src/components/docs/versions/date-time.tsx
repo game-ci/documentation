@@ -22,7 +22,7 @@ const DateTime = ({ utcSeconds }: Props) => {
 
   return (
     <Tooltip content={`${date.toLocaleString('en-GB', options)}`}>
-      <span style={{ color: 'rgba(255, 255, 255, 0.4)' }}>
+      <span style={{ opacity: 0.7 }}>
         <u>( ... )</u>
       </span>
     </Tooltip>

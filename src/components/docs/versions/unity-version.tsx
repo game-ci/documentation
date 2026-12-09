@@ -69,7 +69,7 @@ const UnityVersion = ({ data }: Props) => {
           <ImageJobAdminActions ciJobId={id} status={status} />
           <ShowAndCopyChangeSetHashButton changeSet={editorVersionInfo.changeSet} />
           <span>
-            <span style={{ color: 'rgba(255, 255, 255, 0.4)' }}> - Last updated: </span>
+            <span style={{ opacity: 0.7 }}> - Last updated: </span>
             <DateTime utcSeconds={modifiedDate.seconds} />
           </span>
         </span>
