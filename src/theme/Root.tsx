@@ -1,7 +1,6 @@
 import React from 'react';
 import 'firebase/auth';
 import 'firebase/firestore';
-import { IconContext } from 'react-icons';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { FirebaseAppProvider } from 'reactfire';
@@ -19,11 +18,8 @@ function Root({ children }: Props): React.JSX.Element {
   return (
     <Provider store={store}>
       <FirebaseAppProvider firebaseConfig={config.firebase}>
-        {/* Todo - Remove anticon className when removing AntDesign */}
-        <IconContext.Provider value={{ className: 'anticon' }}>
-          <Toaster />
-          {children}
-        </IconContext.Provider>
+        <Toaster />
+        {children}
       </FirebaseAppProvider>
     </Provider>
   );

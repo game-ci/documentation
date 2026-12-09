@@ -57,6 +57,12 @@ test.describe('docker versions page', () => {
     expect(problems).toEqual([]);
   });
 
+  test('offers admins a named sign in button', async ({ page }) => {
+    await openVersionsPage(page);
+
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+  });
+
   test('filters editor versions by search query', async ({ page }) => {
     await openVersionsPage(page);
 
