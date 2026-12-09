@@ -1,5 +1,10 @@
+// A definite width, so the page does not reflow when wide build tables load.
 .versionsPanel {
-  min-width: 75%;
+  width: 100%;
+}
+
+.versionsData {
+  width: 100%;
 }
 
 .majorEditorVersion {

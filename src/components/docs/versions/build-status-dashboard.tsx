@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFirestore, useFirestoreCollectionData } from 'reactfire';
-import Spinner from '@site/src/components/molecules/spinner';
+import { countPublishedBuilds } from '@site/src/core/firestore-counts';
 
 interface Props {
   selectedRepoVersion: string | undefined;
@@ -24,38 +24,65 @@ const formatAgeMinutes = (minutes: number | null): string => {
   return remainingMinutes === 0 ? `${hours}h` : `${hours}h ${remainingMinutes}m`;
 };
 
-const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
-  const firestore = useFirestore();
-  const ciBuilds = firestore
-    .collection('ciBuilds')
-    .where('buildInfo.repoVersion', '==', selectedRepoVersion || '__none__');
+type PublishedCount = number | 'loading' | 'unknown';
 
-  const { status, data } = useFirestoreCollectionData<{ [key: string]: any }>(ciBuilds);
+/**
+ * Published builds are nearly all builds (thousands), so they are counted on the server, again
+ * whenever one of the streamed builds changes: a build that publishes leaves that stream.
+ */
+const usePublishedCount = (repoVersion: string, streamedBuildsKey: string): PublishedCount => {
+  const [count, setCount] = useState<PublishedCount>('loading');
+
+  useEffect(() => {
+    let current = true;
+    countPublishedBuilds(repoVersion)
+      .then((published) => current && setCount(published))
+      .catch((error: unknown) => {
+        console.error(`Could not count published builds for ${repoVersion}`, error);
+        if (current) setCount('unknown');
+      });
+    return () => {
+      current = false;
+    };
+  }, [repoVersion, streamedBuildsKey]);
+
+  return count;
+};
+
+const placeholder = '…';
+
+const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
+  const repoVersion = selectedRepoVersion || '__none__';
+  const unpublishedBuilds = useFirestore()
+    .collection('ciBuilds')
+    .where('buildInfo.repoVersion', '==', repoVersion)
+    .where('status', 'in', ['started', 'failed']);
+
+  const { status, data } = useFirestoreCollectionData<{ [key: string]: any }>(unpublishedBuilds);
+  const builds = status === 'loading' ? undefined : data || [];
+  const streamedBuildsKey = builds?.map((b) => `${b.NO_ID_FIELD}:${b.status}`).join(',') ?? '';
+  const publishedCount = usePublishedCount(repoVersion, streamedBuildsKey);
 
   if (!selectedRepoVersion) return null;
 
-  if (status === 'loading') {
-    return (
-      <div style={{ padding: '8px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Spinner type="slow" /> Loading build stats...
-      </div>
-    );
-  }
-
-  const builds = data || [];
-  const started = builds.filter((b) => b.status === 'started').length;
-  const failed = builds.filter((b) => b.status === 'failed').length;
-  const published = builds.filter((b) => b.status === 'published').length;
-  const maxedOut = builds.filter(
-    (b) => b.status === 'failed' && (b.meta?.failureCount || 0) >= 15,
-  ).length;
-  const startedAges = builds
-    .filter((b) => b.status === 'started')
+  const startedBuilds = builds?.filter((b) => b.status === 'started');
+  const failedBuilds = builds?.filter((b) => b.status === 'failed');
+  const maxedOut = failedBuilds?.filter((b) => (b.meta?.failureCount || 0) >= 15).length ?? 0;
+  const startedAges = (startedBuilds ?? [])
     .map((b) => minutesSinceTimestamp(b.meta?.lastBuildStart))
     .filter((minutes): minutes is number => minutes !== null);
   const staleStarted = startedAges.filter((minutes) => minutes >= 45).length;
   const oldestStarted = startedAges.length > 0 ? Math.max(...startedAges) : null;
-  const total = builds.length;
+
+  const shown = (value: number | undefined | 'loading' | 'unknown') => {
+    if (value === undefined || value === 'loading') return placeholder;
+    return value === 'unknown' ? 'n/a' : value;
+  };
+  const published = shown(publishedCount);
+  const total =
+    builds && typeof publishedCount === 'number'
+      ? publishedCount + builds.length
+      : shown(builds ? publishedCount : undefined);
 
   const statStyle = (color: string): React.CSSProperties => ({
     display: 'inline-flex',
@@ -88,10 +115,10 @@ const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
           Published: <strong>{published}</strong>
         </span>
         <span style={statStyle('#3b82f6')}>
-          In progress: <strong>{started}</strong>
+          In progress: <strong>{shown(startedBuilds?.length)}</strong>
         </span>
         <span style={statStyle('#ef4444')}>
-          Failed: <strong>{failed}</strong>
+          Failed: <strong>{shown(failedBuilds?.length)}</strong>
         </span>
         {maxedOut > 0 && (
           <span style={statStyle('#b45309')}>
@@ -104,7 +131,7 @@ const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
           </span>
         )}
         <span style={statStyle('#475569')}>
-          Oldest started: <strong>{formatAgeMinutes(oldestStarted)}</strong>
+          Oldest started: <strong>{builds ? formatAgeMinutes(oldestStarted) : placeholder}</strong>
         </span>
         <span
           style={{

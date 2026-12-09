@@ -61,6 +61,34 @@ test.describe('docker versions page', () => {
     expect(problems).toEqual([]);
   });
 
+  test('renders its title before any script runs', async ({ request }) => {
+    const html = await (await request.get('/docs/docker/versions/')).text();
+
+    expect(html).toContain('<h1 id="supported-editor-versions">Supported Editor Versions</h1>');
+  });
+
+  test('shows build counts that add up', async ({ page }) => {
+    await openVersionsPage(page);
+
+    const count = async (label: string) => {
+      const value = page
+        .locator('span')
+        .filter({ hasText: new RegExp(`^${label}:\\s`) })
+        .locator('> strong');
+      await expect(value).toHaveText(/^\d+$/, { timeout: 30_000 });
+      return Number(await value.textContent());
+    };
+    const [total, published, inProgress, failed] = [
+      await count('Total'),
+      await count('Published'),
+      await count('In progress'),
+      await count('Failed'),
+    ];
+
+    expect(total).toBeGreaterThan(0);
+    expect(published + inProgress + failed).toBe(total);
+  });
+
   test('offers admins a named sign in button', async ({ page }) => {
     await openVersionsPage(page);
 

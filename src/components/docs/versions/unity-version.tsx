@@ -37,6 +37,8 @@ const UnityVersion = ({ data }: Props) => {
   };
 
   const [enabled, setEnabled] = useState(false);
+  // Builds are subscribed to once a row is first opened, not for every row in a list.
+  const [hasOpened, setHasOpened] = useState(false);
 
   const ToggleEnable = () => {
     if (enabled) {
@@ -56,6 +58,7 @@ const UnityVersion = ({ data }: Props) => {
       }, 300);
 
     setEnabled(!enabled);
+    setHasOpened(true);
   };
 
   return (
@@ -78,11 +81,13 @@ const UnityVersion = ({ data }: Props) => {
         ref={spanRef}
         className={`block transition-all duration-300 h-0 overflow-hidden ${styles.expandedContentRow}`}
       >
-        <Builds
-          ciJobId={id}
-          repoVersionInfo={repoVersionInfo}
-          editorVersionInfo={editorVersionInfo}
-        />
+        {hasOpened && (
+          <Builds
+            ciJobId={id}
+            repoVersionInfo={repoVersionInfo}
+            editorVersionInfo={editorVersionInfo}
+          />
+        )}
       </span>
     </div>
   );
