@@ -78,7 +78,7 @@ docker build . \\
 
   return (
     <div {...rest}>
-      <h4>Operational diagnostics</h4>
+      <h3>Operational diagnostics</h3>
       <CodeBlock language="json">
         {JSON.stringify(
           {
@@ -94,19 +94,19 @@ docker build . \\
         )}
       </CodeBlock>
       <br />
-      <h4>CI Job identification</h4>
+      <h3>CI Job identification</h3>
       <CodeBlock language="json">{JSON.stringify(ciJob, null, 2)}</CodeBlock>
       <br />
-      <h4>Commands</h4>
+      <h3>Commands</h3>
       <p>Build the docker image locally for debugging:</p>
       <CodeBlock language="bash">{buildCommand}</CodeBlock>
       <p>Pull this docker image:</p>
       <CodeBlock language="bash">{pullCommand}</CodeBlock>
       <br />
-      <h4>Associated tags on docker hub</h4>
+      <h3>Associated tags on docker hub</h3>
       <CodeBlock language="json">{JSON.stringify(tags, null, 2)}</CodeBlock>
       <br />
-      <h4>CI Build details</h4>
+      <h3>CI Build details</h3>
       <CodeBlock language="json">{JSON.stringify(ciBuild, null, 2)}</CodeBlock>
     </div>
   );

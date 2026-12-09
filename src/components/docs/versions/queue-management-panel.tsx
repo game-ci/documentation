@@ -609,7 +609,7 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
 
           <div style={{ display: 'grid', gap: 12 }}>
             <div>
-              <h3 style={{ marginBottom: 8 }}>Likely Blockers</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>Likely Blockers</h2>
               <div style={{ ...sectionStyle, padding: '10px 12px' }}>
                 {likelyBlockers.map((blocker) => (
                   <p key={blocker} style={{ margin: '0 0 8px 0', fontSize: '0.85em' }}>
@@ -620,7 +620,7 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Selected Repo Queue Health</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>Selected Repo Queue Health</h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -669,7 +669,9 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Selected Repo Created Jobs Older Than 60m</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>
+                Selected Repo Created Jobs Older Than 60m
+              </h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -701,7 +703,9 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Selected Repo Started Builds Older Than 45m</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>
+                Selected Repo Started Builds Older Than 45m
+              </h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -735,7 +739,7 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Repo-Version Drift Builds</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>Repo-Version Drift Builds</h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -771,7 +775,7 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Older-Version Failed Jobs</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>Older-Version Failed Jobs</h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -802,7 +806,7 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Older-Version Created Jobs</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>Older-Version Created Jobs</h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>
@@ -834,7 +838,9 @@ const QueueManagementPanel = ({ selectedRepoVersion }: Props) => {
             </div>
 
             <div>
-              <h3 style={{ marginBottom: 8 }}>Failed Builds With Docker Metadata</h3>
+              <h2 style={{ marginBottom: 8, fontSize: '1.17em' }}>
+                Failed Builds With Docker Metadata
+              </h2>
               <table style={tableStyle}>
                 <thead>
                   <tr>

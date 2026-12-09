@@ -12,22 +12,25 @@ export default function MajorEditorVersion({ versionString, versions }: Props) {
 
   return (
     <div className={styles.majorEditorVersion}>
-      <button
-        type="button"
-        onClick={() => {
-          setEnabled(!enabled);
-        }}
-      >
-        <span
-          className={styles.arrow}
-          style={{
-            transform: `rotateZ(${enabled ? '90deg' : 0})`,
+      <h2 className={styles.majorHeading}>
+        <button
+          type="button"
+          aria-expanded={enabled}
+          onClick={() => {
+            setEnabled(!enabled);
           }}
         >
-          &#9654; {/* ▶ */}
-        </span>{' '}
-        {versionString}
-      </button>
+          <span
+            className={styles.arrow}
+            style={{
+              transform: `rotateZ(${enabled ? '90deg' : 0})`,
+            }}
+          >
+            &#9654; {/* ▶ */}
+          </span>{' '}
+          {versionString}
+        </button>
+      </h2>
 
       <div className={styles.content}>
         {enabled && versions.map((v) => <UnityVersion key={v.NO_ID_FIELD} data={v} />)}
