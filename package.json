@@ -84,7 +84,8 @@
   },
   "resolutions": {
     "uuid@npm:^11.1.0": "14.0.0",
-    "webpack": "5.105.4"
+    "webpack": "5.105.4",
+    "tinypool@npm:^1.0.2": "2.2.0"
   },
   "browserslist": {
     "production": [
