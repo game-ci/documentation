@@ -14,6 +14,8 @@ const sections = [
 test.describe('landing page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    // Docusaurus re-renders some components (code blocks) once React hydrates the page.
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   });
 
   test('renders all 8 sections', async ({ page }) => {
