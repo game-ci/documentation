@@ -6,14 +6,14 @@ sidebar_position: 8.0
 
 ## ⚙️ Configuration Methods
 
-| Method                    | Description                                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **GitHub Action `with`**  | Pass parameters directly in your workflow file. See [Getting Started](introduction-to-orchestrator/getting-started).      |
-| **Command Line**          | Pass parameters as CLI flags. See [Command Line](introduction-to-orchestrator/examples/command-line).                     |
-| **Environment Variables** | Set parameters as environment variables in your shell or CI environment.                                                  |
-| **Pull Secrets**          | Pull parameters dynamically from secret managers or files. See [Secrets](secrets#-pulling-secrets-from-external-sources). |
+| Method                    | Description                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **GitHub Action `with`**  | Pass parameters directly in your workflow file. See [Getting Started](introduction-to-orchestrator/getting-started). |
+| **Command Line**          | Pass parameters as CLI flags. See [Command Line](introduction-to-orchestrator/examples/command-line).                |
+| **Environment Variables** | Set parameters as environment variables in your shell or CI environment.                                             |
+| **Pull Secrets**          | Pull parameters dynamically from secret managers or files. See [Secrets](secrets#secret-sources).                    |
 
-## 🔧 Modes
+## 🔧 Modes {#modes}
 
 Set the mode to control what Orchestrator does. Default: `cli-build`.
 
@@ -156,13 +156,13 @@ Set the mode to control what Orchestrator does. Default: `cli-build`.
 
 These parameters are only available when using Orchestrator from the command line.
 
-| Parameter          | Description                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `populateOverride` | Enable [pulling secrets](secrets#-pulling-secrets-from-external-sources) from an external command. |
-| `cachePushFrom`    | Local directory to push cache from.                                                                |
-| `cachePushTo`      | Remote path to push cache to.                                                                      |
-| `artifactName`     | Name for the build artifact.                                                                       |
-| `select`           | Select a specific workflow or resource by name.                                                    |
+| Parameter          | Description                                                                 |
+| ------------------ | --------------------------------------------------------------------------- |
+| `populateOverride` | Enable [pulling secrets](secrets#custom-commands) from an external command. |
+| `cachePushFrom`    | Local directory to push cache from.                                         |
+| `cachePushTo`      | Remote path to push cache to.                                               |
+| `artifactName`     | Name for the build artifact.                                                |
+| `select`           | Select a specific workflow or resource by name.                             |
 
 ## 🌍 Environment Variables
 

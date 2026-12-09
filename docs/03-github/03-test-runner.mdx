@@ -117,7 +117,7 @@ the [`packageMode`](#packagemode) configuration option to `true`.
 #### Using a scoped registry
 
 When testing a Unity package that has dependencies inside a scoped registry, you can set the
-[`scopedRegistryUrl`](#scopedRegistryUrl) and [`registryScopes`](#registryScopes) to ensure those
+[`scopedRegistryUrl`](#scopedregistryurl) and [`registryScopes`](#registryscopes) to ensure those
 dependencies can be resolved.
 
 ```yaml
@@ -130,8 +130,8 @@ dependencies can be resolved.
 #### Authentication with a private scoped registry
 
 If your package has dependencies that are hosted in a private UPM registry, then testing it is
-similar to testing a project. Setup the [`scopedRegistryUrl`](#scopedRegistryUrl) and
-[`registryScopes`](#registryScopes) as usual, but also include a `UPM_REGISTRY_TOKEN` when defining
+similar to testing a project. Setup the [`scopedRegistryUrl`](#scopedregistryurl) and
+[`registryScopes`](#registryscopes) as usual, but also include a `UPM_REGISTRY_TOKEN` when defining
 your Unity License.
 
 ```yaml
@@ -195,7 +195,7 @@ potential workarounds.
   [here](https://github.com/game-ci/unity-test-runner/issues/224))
 - There is currently no caching set up for the testing of Unity packages (this issue is being
   tracked [here](https://github.com/game-ci/unity-test-runner/issues/226)).
-- If using the [`customImage`](#customImage) parameter to use a custom Docker image to test the
+- If using the [`customImage`](#customimage) parameter to use a custom Docker image to test the
   package, that image must have [`jq`](https://jqlang.github.io/jq/) installed, or else the test
   runner will error. It is used to add the package being tested to a temporary Unity project's
   package manifest at runtime.
@@ -505,7 +505,7 @@ If true, the action can only be run on Linux runners, and any custom docker imag
 action must have [`jq`](https://jqlang.github.io/jq/) installed.
 
 NOTE: packages with dependencies outside of the Unity Registry need to utilize the
-[`scopedRegistryUrl`](#scopedRegistryUrl) to resolve the dependencies correctly.
+[`scopedRegistryUrl`](#scopedregistryurl) to resolve the dependencies correctly.
 
 See [Testing Unity packages](#testing-unity-packages) for more information.
 
@@ -515,7 +515,7 @@ _**required:** `false`_ _**default:** `false`_
 
 The Url of the UPM registry to use for resolving package dependencies. Only applicable if
 packageMode is true. When setting this value, you must also provide
-[`registryScopes`](#registryScopes)
+[`registryScopes`](#registryscopes)
 
 _**required:** `false`_ _**default:** `false`_
 
