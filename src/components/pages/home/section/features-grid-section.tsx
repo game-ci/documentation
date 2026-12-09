@@ -58,7 +58,7 @@ const FeaturesGridSection = () => (
                 />
               </div>
               <h3 className="text-lg font-bold mb-2">{feature.title}</h3>
-              <p className="text-sm text-brand-text-light/70 dark:text-brand-text-dark/70 m-0">
+              <p className="text-sm text-brand-text-light/75 dark:text-brand-text-dark/70 m-0">
                 {feature.description}
               </p>
             </div>

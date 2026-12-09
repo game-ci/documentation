@@ -35,7 +35,7 @@ const TestimonialsSection = () => (
         <li key={testimonial.quote}>
           <FadeIntoView delay={50 + index * 33} className="h-full">
             <blockquote className="h-full m-0 border-l-4 border-primary-light dark:border-primary-dark bg-background-highlight-light dark:bg-background-highlight-dark rounded-lg p-6 shadow-sm">
-              <p className="italic text-brand-text-light/70 dark:text-brand-text-dark/70 mb-4">
+              <p className="italic text-brand-text-light/75 dark:text-brand-text-dark/70 mb-4">
                 &ldquo;{testimonial.quote}&rdquo;
               </p>
               <footer className="text-sm font-semibold text-brand-text-light dark:text-brand-text-dark">

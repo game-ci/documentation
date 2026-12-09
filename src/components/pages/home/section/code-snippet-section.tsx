@@ -39,7 +39,7 @@ const CodeSnippetSection = () => (
         <CodeBlock language="yaml" title=".github/workflows/build.yml">
           {workflowYaml}
         </CodeBlock>
-        <p className="text-center text-sm text-brand-text-light/60 dark:text-brand-text-dark/60 mt-4 mb-0">
+        <p className="text-center text-sm text-brand-text-light/75 dark:text-brand-text-dark/60 mt-4 mb-0">
           That&apos;s it. Push and your build runs automatically.
         </p>
       </div>
