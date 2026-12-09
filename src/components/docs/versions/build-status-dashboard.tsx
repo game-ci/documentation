@@ -31,22 +31,23 @@ type PublishedCount = number | 'loading' | 'unknown';
  * whenever one of the streamed builds changes: a build that publishes leaves that stream.
  */
 const usePublishedCount = (repoVersion: string, streamedBuildsKey: string): PublishedCount => {
-  const [count, setCount] = useState<PublishedCount>('loading');
+  // Each count remembers its repo version, so another version's count never shows while loading.
+  const [count, setCount] = useState<{ repoVersion: string; published: PublishedCount }>();
 
   useEffect(() => {
     let current = true;
     countPublishedBuilds(repoVersion)
-      .then((published) => current && setCount(published))
+      .then((published) => current && setCount({ repoVersion, published }))
       .catch((error: unknown) => {
         console.error(`Could not count published builds for ${repoVersion}`, error);
-        if (current) setCount('unknown');
+        if (current) setCount({ repoVersion, published: 'unknown' });
       });
     return () => {
       current = false;
     };
   }, [repoVersion, streamedBuildsKey]);
 
-  return count;
+  return count?.repoVersion === repoVersion ? count.published : 'loading';
 };
 
 const placeholder = '…';

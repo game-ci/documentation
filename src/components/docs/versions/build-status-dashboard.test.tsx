@@ -97,6 +97,17 @@ describe('BuildStatusDashboard', () => {
     expect(countPublishedBuilds).toHaveBeenCalledTimes(2);
   });
 
+  it("never shows another repo version's count while the new one loads", async () => {
+    const { rerender } = render(<BuildStatusDashboard selectedRepoVersion="4.0.0" />);
+    await screen.findByText('13');
+
+    countPublishedBuilds.mockReturnValue(new Promise(() => {}));
+    rerender(<BuildStatusDashboard selectedRepoVersion="3.2.0" />);
+
+    expect(stat('Published')).toBe('…');
+    expect(stat('Total')).toBe('…');
+  });
+
   it('reports a failed count and shows the totals as unknown', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     countPublishedBuilds.mockRejectedValue(new Error('quota exceeded'));

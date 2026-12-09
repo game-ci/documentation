@@ -70,20 +70,24 @@ test.describe('docker versions page', () => {
   test('shows build counts that add up', async ({ page }) => {
     await openVersionsPage(page);
 
-    const count = async (label: string) => {
-      const value = page
-        .locator('span')
-        .filter({ hasText: new RegExp(`^${label}:\\s`) })
-        .locator('> strong');
-      await expect(value).toHaveText(/^\d+$/, { timeout: 30_000 });
-      return Number(await value.textContent());
-    };
-    const [total, published, inProgress, failed] = [
-      await count('Total'),
-      await count('Published'),
-      await count('In progress'),
-      await count('Failed'),
-    ];
+    const labels = ['Total', 'Published', 'In progress', 'Failed'];
+    for (const label of labels) {
+      await expect(
+        page
+          .locator('span')
+          .filter({ hasText: new RegExp(`^${label}:\\s`) })
+          .locator('> strong'),
+      ).toHaveText(/^\d+$/, { timeout: 30_000 });
+    }
+
+    // One snapshot, so a live update between reads cannot make correct counts disagree.
+    const [total, published, inProgress, failed] = await page.evaluate((names) => {
+      const spans = [...document.querySelectorAll('span')];
+      return names.map((name) => {
+        const span = spans.find((element) => element.textContent?.startsWith(`${name}:`));
+        return Number(span?.querySelector(':scope > strong')?.textContent);
+      });
+    }, labels);
 
     expect(total).toBeGreaterThan(0);
     expect(published + inProgress + failed).toBe(total);

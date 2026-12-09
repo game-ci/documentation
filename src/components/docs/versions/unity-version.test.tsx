@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import UnityVersion from './unity-version';
 
@@ -23,6 +23,8 @@ const job = {
 };
 
 describe('UnityVersion', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('subscribes to its builds only once it is opened', () => {
     render(<UnityVersion data={job} />);
     expect(screen.queryByText(`builds of ${job.NO_ID_FIELD}`)).toBeNull();
@@ -30,5 +32,15 @@ describe('UnityVersion', () => {
     fireEvent.click(screen.getByRole('button', { name: new RegExp(job.NO_ID_FIELD) }));
 
     expect(screen.getByText(`builds of ${job.NO_ID_FIELD}`)).toBeInTheDocument();
+  });
+
+  it('stops animating when it is removed mid-animation', () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<UnityVersion data={job} />);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(job.NO_ID_FIELD) }));
+
+    unmount();
+
+    expect(() => vi.runAllTimers()).not.toThrow();
   });
 });
