@@ -1,8 +1,7 @@
 import React from 'react';
-import { ReactNodeLike } from 'prop-types';
 
 interface Props {
-  children: ReactNodeLike;
+  children: React.ReactNode;
 }
 
 const Timeline = ({ children }: Props): React.JSX.Element => {

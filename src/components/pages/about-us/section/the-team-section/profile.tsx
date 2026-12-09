@@ -41,8 +41,8 @@ const getWebsiteIcon = (continent: Continent) => {
 };
 
 const Profile = ({
-  className,
-  nick,
+  className = '',
+  nick = '',
   name,
   image,
   title,
@@ -128,11 +128,6 @@ const Profile = ({
       </div>
     </div>
   );
-};
-
-Profile.defaultProps = {
-  nick: '',
-  className: '',
 };
 
 export default Profile;

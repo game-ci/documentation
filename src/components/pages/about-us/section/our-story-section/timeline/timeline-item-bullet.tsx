@@ -5,7 +5,7 @@ interface Props {
   right?: boolean;
 }
 
-const TimelineItemBullet = ({ right }: Props): React.JSX.Element => {
+const TimelineItemBullet = ({ right = false }: Props): React.JSX.Element => {
   const positions = right
     ? [
         { cx: 6, cy: 6, r: 5.5, transform: 'rotate(-180 6 6)' },
@@ -46,10 +46,6 @@ const TimelineItemBullet = ({ right }: Props): React.JSX.Element => {
       </svg>
     </div>
   );
-};
-
-TimelineItemBullet.defaultProps = {
-  right: false,
 };
 
 export default TimelineItemBullet;

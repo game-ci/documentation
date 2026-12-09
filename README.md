@@ -33,7 +33,7 @@ You may also view the markdown files directly at the following links:
 
 ## Building the Docs Site
 
-Built with [Docusaurus 2](https://docusaurus.io/).
+Built with [Docusaurus 3](https://docusaurus.io/).
 
 This project uses Node 26 and yarn 4, both pinned in `mise.toml`. With
 [mise](https://mise.jdx.dev/getting-started.html) installed, `mise install` in the repository root

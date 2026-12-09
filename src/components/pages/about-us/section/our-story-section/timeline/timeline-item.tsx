@@ -10,7 +10,7 @@ interface Props {
   right?: boolean;
 }
 
-const TimelineItem = ({ title, subTitle, right }: Props): React.JSX.Element => {
+const TimelineItem = ({ title, subTitle, right = false }: Props): React.JSX.Element => {
   return (
     <>
       {!!right && (
@@ -39,10 +39,6 @@ const TimelineItem = ({ title, subTitle, right }: Props): React.JSX.Element => {
       {!right && <div />}
     </>
   );
-};
-
-TimelineItem.defaultProps = {
-  right: false,
 };
 
 export default TimelineItem;

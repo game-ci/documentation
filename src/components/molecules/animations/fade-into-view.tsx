@@ -1,16 +1,15 @@
 /* eslint-disable unicorn/no-nested-ternary */
-import { ReactNodeLike } from 'prop-types';
 import React, { useMemo } from 'react';
 import { animated, Spring } from 'react-spring';
 import VisibilitySensor from 'react-visibility-sensor';
 
 interface FadeIntoViewProps {
-  children: ReactNodeLike;
+  children: React.ReactNode;
   className?: string;
   delay?: number;
 }
 
-const FadeIntoView = ({ children, className, delay }: FadeIntoViewProps) => {
+const FadeIntoView = ({ children, className, delay = 0 }: FadeIntoViewProps) => {
   const automatedTest = useMemo(
     // @ts-ignore
     () => typeof window !== 'undefined' && typeof window.Cypress !== 'undefined',
@@ -35,11 +34,6 @@ const FadeIntoView = ({ children, className, delay }: FadeIntoViewProps) => {
       )}
     </VisibilitySensor>
   );
-};
-
-FadeIntoView.defaultProps = {
-  delay: 0,
-  className: undefined,
 };
 
 export default FadeIntoView;

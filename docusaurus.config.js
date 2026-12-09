@@ -3,7 +3,9 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const lightCodeTheme = require('prism-react-renderer/themes/github');
+const { themes } = require('prism-react-renderer');
+
+const lightCodeTheme = themes.github;
 const darkCodeTheme = require('./src/dracula-custom-code-theme');
 
 /** @type {import('@docusaurus/types').Config} */
@@ -13,24 +15,20 @@ const config = {
   url: 'https://game.ci',
   baseUrl: '/',
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  onBrokenAnchors: 'throw',
   favicon: 'icons/favicon.ico',
   organizationName: 'game-ci', // Usually your GitHub org/user name.
   projectName: 'documentation', // Usually your repo name.
   markdown: {
     mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: 'throw',
+    },
   },
   themes: ['@docusaurus/theme-mermaid'],
 
   plugins: [
     ['docusaurus-plugin-sass', {}],
-    [
-      'docusaurus-gtm-plugin',
-      {
-        id: 'GTM-5CRN6W9',
-        enabled: true,
-      },
-    ],
     async function tailwindcss(context, options) {
       return {
         name: 'docusaurus-tailwindcss',
@@ -86,11 +84,10 @@ const config = {
           // Please change this to your repo.
           editUrl: 'https://github.com/game-ci/documentation/tree/main/',
         },
-        // blog: {
-        //   showReadingTime: true,
-        //   // Please change this to your repo.
-        //   editUrl: 'https://github.com/game-ci/documentation/tree/main/',
-        // },
+        blog: false,
+        googleTagManager: {
+          containerId: 'GTM-5CRN6W9',
+        },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
