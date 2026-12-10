@@ -21,8 +21,24 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      '@site': new URL('./', import.meta.url).pathname,
-    },
+    // Docusaurus resolves these at build time; resolving them the same way lets Vitest load (and
+    // measure coverage of) files that use the theme or the client API.
+    alias: [
+      { find: '@site', replacement: new URL('./', import.meta.url).pathname },
+      {
+        find: /^@theme\/(.*)$/,
+        replacement: new URL(
+          './node_modules/@docusaurus/theme-classic/lib/theme/$1',
+          import.meta.url,
+        ).pathname,
+      },
+      {
+        find: /^@docusaurus\/((?:[A-Z]|use[A-Z])[^/]*)$/,
+        replacement: new URL(
+          './node_modules/@docusaurus/core/lib/client/exports/$1',
+          import.meta.url,
+        ).pathname,
+      },
+    ],
   },
 });
