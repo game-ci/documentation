@@ -93,6 +93,34 @@ test.describe('docker versions page', () => {
     expect(published + inProgress + failed).toBe(total);
   });
 
+  test('keeps room for the warning chips, so their arrival moves nothing below', async ({
+    page,
+  }) => {
+    await openVersionsPage(page);
+    const oldestStarted = page.locator('span').filter({ hasText: /^Oldest started:\s/ });
+    await expect(oldestStarted.locator('> strong')).not.toHaveText('…', { timeout: 30_000 });
+    const warnings = page.locator('[class*=warnings]');
+    const search = page.getByPlaceholder('Search by version, platform, OS...');
+
+    // Live data decides which warnings show, so the test sets both states itself.
+    await warnings.evaluate((row) => row.replaceChildren());
+    const before = await search.boundingBox();
+    await warnings.evaluate((row) => {
+      const chip = [...document.querySelectorAll('span')].find((span) =>
+        span.textContent?.startsWith('Failed:'),
+      )!;
+      for (const label of ['Stuck (15+): ', 'Started 45m+: ']) {
+        const warning = chip.cloneNode(true) as HTMLElement;
+        warning.firstChild!.textContent = label;
+        warning.querySelector('strong')!.textContent = '12';
+        row.append(warning);
+      }
+    });
+    const after = await search.boundingBox();
+
+    expect(after?.y).toBe(before?.y);
+  });
+
   test('offers admins a named sign in button', async ({ page }) => {
     await openVersionsPage(page);
 
