@@ -1,7 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import React from 'react';
+import { collection, query, where, type Firestore } from 'firebase/firestore';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { expectSameQuery, firestore } from '@site/src/test/firestore';
 import BuildStatusDashboard from './build-status-dashboard';
 
 type Build = {
@@ -11,24 +13,24 @@ type Build = {
 };
 
 let unpublished: { status: string; data?: Build[] } = { status: 'loading' };
-const queriedFilters: unknown[][] = [];
-const countPublishedBuilds = vi.fn<(repoVersion: string) => Promise<number>>();
+const subscriptions: { query: unknown; options: unknown }[] = [];
+const countPublishedBuilds =
+  vi.fn<(firestore: Firestore, repoVersion: string) => Promise<number>>();
 
-vi.mock('reactfire', () => {
-  const query = {
-    where: (...filter: unknown[]) => {
-      queriedFilters.push(filter);
-      return query;
-    },
-  };
+vi.mock('reactfire', async () => {
+  const { firestore: testFirestore } = await import('@site/src/test/firestore');
   return {
-    useFirestore: () => ({ collection: () => query }),
-    useFirestoreCollectionData: () => unpublished,
+    useFirestore: () => testFirestore,
+    useFirestoreCollectionData: (query: unknown, options: unknown) => {
+      subscriptions.push({ query, options });
+      return unpublished;
+    },
   };
 });
 
-vi.mock('@site/src/core/firestore-counts', () => ({
-  countPublishedBuilds: (repoVersion: string) => countPublishedBuilds(repoVersion),
+vi.mock('./count-published-builds', () => ({
+  countPublishedBuilds: (db: Firestore, repoVersion: string) =>
+    countPublishedBuilds(db, repoVersion),
 }));
 
 const minutesAgo = (minutes: number) => ({ seconds: Math.floor(Date.now() / 1000) - minutes * 60 });
@@ -37,7 +39,7 @@ const stat = (label: string) => screen.getByText(`${label}:`).querySelector('str
 
 describe('BuildStatusDashboard', () => {
   beforeEach(() => {
-    queriedFilters.length = 0;
+    subscriptions.length = 0;
     countPublishedBuilds.mockReset().mockResolvedValue(10);
     unpublished = {
       status: 'success',
@@ -54,10 +56,15 @@ describe('BuildStatusDashboard', () => {
   it('streams only the builds that are not yet published', () => {
     render(<BuildStatusDashboard selectedRepoVersion="4.0.0" />);
 
-    expect(queriedFilters).toEqual([
-      ['buildInfo.repoVersion', '==', '4.0.0'],
-      ['status', 'in', ['started', 'failed']],
-    ]);
+    expectSameQuery(
+      subscriptions.at(-1)?.query,
+      query(
+        collection(firestore, 'ciBuilds'),
+        where('buildInfo.repoVersion', '==', '4.0.0'),
+        where('status', 'in', ['started', 'failed']),
+      ),
+    );
+    expect(subscriptions.at(-1)?.options).toEqual({ idField: 'NO_ID_FIELD' });
   });
 
   it('adds the published count from the server to the streamed builds', async () => {
@@ -71,7 +78,7 @@ describe('BuildStatusDashboard', () => {
     expect(stat('Stuck (15+)')).toBe('1');
     expect(stat('Started 45m+')).toBe('1');
     expect(stat('Oldest started')).toBe('50m');
-    expect(countPublishedBuilds).toHaveBeenCalledWith('4.0.0');
+    expect(countPublishedBuilds).toHaveBeenCalledWith(firestore, '4.0.0');
   });
 
   it('keeps its layout while loading, with placeholders for the numbers', () => {

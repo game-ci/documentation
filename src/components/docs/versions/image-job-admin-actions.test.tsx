@@ -1,18 +1,20 @@
 import { render } from '@testing-library/react';
 import React from 'react';
+import { collection, query, where } from 'firebase/firestore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { expectSameQuery, firestore } from '@site/src/test/firestore';
 import ImageJobAdminActions from './image-job-admin-actions';
 
-const subscriptions = vi.fn();
+const subscriptions = vi.fn<(query: unknown, options: unknown) => void>();
 let isAdmin = false;
 
-vi.mock('reactfire', () => {
-  const query = { where: () => query };
+vi.mock('reactfire', async () => {
+  const { firestore: testFirestore } = await import('@site/src/test/firestore');
   return {
-    useFirestore: () => ({ collection: () => query }),
-    useFirestoreCollectionData: () => {
-      subscriptions();
+    useFirestore: () => testFirestore,
+    useFirestoreCollectionData: (query: unknown, options: unknown) => {
+      subscriptions(query, options);
       return { status: 'loading', data: [] };
     },
     useUser: () => ({ data: null }),
@@ -53,5 +55,11 @@ describe('ImageJobAdminActions', () => {
     render(<ImageJobAdminActions ciJobId="job" status="failed" />);
 
     expect(subscriptions).toHaveBeenCalled();
+    const [subscribed, options] = subscriptions.mock.lastCall!;
+    expectSameQuery(
+      subscribed,
+      query(collection(firestore, 'ciBuilds'), where('relatedJobId', '==', 'job')),
+    );
+    expect(options).toEqual({ idField: 'NO_ID_FIELD' });
   });
 });

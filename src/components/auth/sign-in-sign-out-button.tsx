@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { AiOutlineClose, AiTwotoneLock } from 'react-icons/ai';
+import {
+  browserPopupRedirectResolver,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
 import { useAuth, useUser } from 'reactfire';
-import firebase from 'firebase/app';
 import { useNotification } from '@site/src/core/hooks/use-notification';
 import Spinner from '@site/src/components/molecules/spinner';
 
@@ -31,7 +36,9 @@ const SignInSignOutButton = () => {
 
   const onClick = () =>
     run(() =>
-      isSignedIn ? auth.signOut() : auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
+      isSignedIn
+        ? signOut(auth)
+        : signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver),
     );
 
   const icon = (() => {
