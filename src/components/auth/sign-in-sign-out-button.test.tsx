@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SignInSignOutButton from './sign-in-sign-out-button';
 
-const auth = {
-  signInWithPopup: vi.fn<(provider: unknown) => Promise<void>>(),
-  signOut: vi.fn<() => Promise<void>>(),
-};
+const auth = { name: 'test-auth' };
+const signInWithPopup = vi.fn<(...args: unknown[]) => Promise<void>>();
+const signOut = vi.fn<(...args: unknown[]) => Promise<void>>();
+const { popupResolver } = vi.hoisted(() => ({ popupResolver: { name: 'popup-resolver' } }));
 let signedInUser: { uid: string } | null = null;
 const notifyError = vi.fn<(message: string) => void>();
 
@@ -20,11 +20,16 @@ vi.mock('reactfire', () => ({
   useUser: () => ({ data: signedInUser }),
 }));
 
-vi.mock('firebase/app', () => {
+vi.mock('firebase/auth', () => {
   class GoogleAuthProvider {
     readonly providerId = 'google.com';
   }
-  return { default: { auth: { GoogleAuthProvider } } };
+  return {
+    GoogleAuthProvider,
+    browserPopupRedirectResolver: popupResolver,
+    signInWithPopup: (...args: unknown[]) => signInWithPopup(...args),
+    signOut: (...args: unknown[]) => signOut(...args),
+  };
 });
 
 const never = () => new Promise<void>(() => {});
@@ -32,8 +37,8 @@ const never = () => new Promise<void>(() => {});
 describe('SignInSignOutButton', () => {
   beforeEach(() => {
     signedInUser = null;
-    auth.signInWithPopup.mockReset().mockResolvedValue();
-    auth.signOut.mockReset().mockResolvedValue();
+    signInWithPopup.mockReset().mockResolvedValue();
+    signOut.mockReset().mockResolvedValue();
     notifyError.mockReset();
   });
 
@@ -42,11 +47,13 @@ describe('SignInSignOutButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(auth.signInWithPopup).toHaveBeenCalledTimes(1);
-    expect(auth.signInWithPopup).toHaveBeenCalledWith(
+    expect(signInWithPopup).toHaveBeenCalledTimes(1);
+    expect(signInWithPopup).toHaveBeenCalledWith(
+      auth,
       expect.objectContaining({ providerId: 'google.com' }),
+      popupResolver,
     );
-    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it('offers to sign out when signed in', () => {
@@ -55,12 +62,13 @@ describe('SignInSignOutButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    expect(auth.signOut).toHaveBeenCalledTimes(1);
-    expect(auth.signInWithPopup).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledWith(auth);
+    expect(signInWithPopup).not.toHaveBeenCalled();
   });
 
   it('shows it is busy while a slow sign in is pending', async () => {
-    auth.signInWithPopup.mockImplementation(never);
+    signInWithPopup.mockImplementation(never);
     render(<SignInSignOutButton />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -72,7 +80,7 @@ describe('SignInSignOutButton', () => {
   });
 
   it('reports a failed sign in and becomes available again', async () => {
-    auth.signInWithPopup.mockRejectedValue(new Error('popup closed'));
+    signInWithPopup.mockRejectedValue(new Error('popup closed'));
     render(<SignInSignOutButton />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));

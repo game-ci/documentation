@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { collection, orderBy, query, where } from 'firebase/firestore';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectSameQuery, firestore } from '@site/src/test/firestore';
 import UnityVersions from './unity-versions';
 
 const failedJob = {
@@ -10,11 +12,16 @@ const failedJob = {
   editorVersionInfo: { major: 6000, minor: 0, patch: '1f1' },
 };
 
-vi.mock('reactfire', () => {
-  const query = { orderBy: () => query, where: () => query };
+const subscriptions: { query: unknown; options: unknown }[] = [];
+
+vi.mock('reactfire', async () => {
+  const { firestore: testFirestore } = await import('@site/src/test/firestore');
   return {
-    useFirestore: () => ({ collection: () => query }),
-    useFirestoreCollectionData: () => ({ status: 'success', data: [failedJob] }),
+    useFirestore: () => testFirestore,
+    useFirestoreCollectionData: (query: unknown, options: unknown) => {
+      subscriptions.push({ query, options });
+      return { status: 'success', data: [failedJob] };
+    },
   };
 });
 
@@ -23,6 +30,22 @@ vi.mock('@site/src/components/docs/versions/unity-version', () => ({
 }));
 
 describe('UnityVersions', () => {
+  it('streams the jobs of the selected repo version, newest editor first, with their ids', () => {
+    render(<UnityVersions selectedRepoVersion="3.2.0" searchQuery="" statusFilter="all" />);
+
+    expectSameQuery(
+      subscriptions.at(-1)?.query,
+      query(
+        collection(firestore, 'ciJobs'),
+        orderBy('editorVersionInfo.major', 'desc'),
+        orderBy('editorVersionInfo.minor', 'desc'),
+        orderBy('editorVersionInfo.patch', 'desc'),
+        where('repoVersionInfo.version', '==', '3.2.0'),
+      ),
+    );
+    expect(subscriptions.at(-1)?.options).toEqual({ idField: 'NO_ID_FIELD' });
+  });
+
   it('heads the current failures one level below the page title', () => {
     render(<UnityVersions selectedRepoVersion="3.2.0" searchQuery="" statusFilter="all" />);
 

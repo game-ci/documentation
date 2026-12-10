@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { collection, query, where } from 'firebase/firestore';
 import { useFirestore, useFirestoreCollectionData } from 'reactfire';
-import { countPublishedBuilds } from '@site/src/core/firestore-counts';
+import { countPublishedBuilds } from './count-published-builds';
 
 interface Props {
   selectedRepoVersion: string | undefined;
@@ -31,12 +32,13 @@ type PublishedCount = number | 'loading' | 'unknown';
  * whenever one of the streamed builds changes: a build that publishes leaves that stream.
  */
 const usePublishedCount = (repoVersion: string, streamedBuildsKey: string): PublishedCount => {
+  const firestore = useFirestore();
   // Each count remembers its repo version, so another version's count never shows while loading.
   const [count, setCount] = useState<{ repoVersion: string; published: PublishedCount }>();
 
   useEffect(() => {
     let current = true;
-    countPublishedBuilds(repoVersion)
+    countPublishedBuilds(firestore, repoVersion)
       .then((published) => current && setCount({ repoVersion, published }))
       .catch((error: unknown) => {
         console.error(`Could not count published builds for ${repoVersion}`, error);
@@ -45,7 +47,7 @@ const usePublishedCount = (repoVersion: string, streamedBuildsKey: string): Publ
     return () => {
       current = false;
     };
-  }, [repoVersion, streamedBuildsKey]);
+  }, [firestore, repoVersion, streamedBuildsKey]);
 
   return count?.repoVersion === repoVersion ? count.published : 'loading';
 };
@@ -54,12 +56,15 @@ const placeholder = '…';
 
 const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
   const repoVersion = selectedRepoVersion || '__none__';
-  const unpublishedBuilds = useFirestore()
-    .collection('ciBuilds')
-    .where('buildInfo.repoVersion', '==', repoVersion)
-    .where('status', 'in', ['started', 'failed']);
+  const unpublishedBuilds = query(
+    collection(useFirestore(), 'ciBuilds'),
+    where('buildInfo.repoVersion', '==', repoVersion),
+    where('status', 'in', ['started', 'failed']),
+  );
 
-  const { status, data } = useFirestoreCollectionData<{ [key: string]: any }>(unpublishedBuilds);
+  const { status, data } = useFirestoreCollectionData(unpublishedBuilds, {
+    idField: 'NO_ID_FIELD',
+  });
   const builds = status === 'loading' ? undefined : data || [];
   const streamedBuildsKey = builds?.map((b) => `${b.NO_ID_FIELD}:${b.status}`).join(',') ?? '';
   const publishedCount = usePublishedCount(repoVersion, streamedBuildsKey);

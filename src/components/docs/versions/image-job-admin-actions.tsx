@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HiOutlineRefresh } from 'react-icons/hi';
 import { MdRestartAlt } from 'react-icons/md';
+import { collection, query, where, type CollectionReference } from 'firebase/firestore';
 import { useFirestore, useFirestoreCollectionData, useUser } from 'reactfire';
 import { SimpleAuthCheck } from '@site/src/components/auth/safe-auth-check';
 import config from '@site/src/core/config';
@@ -33,13 +34,17 @@ const buttonStyle: React.CSSProperties = {
 };
 
 const FailedJobAdminActions = ({ ciJobId }: { ciJobId: string }) => {
-  const firestore = useFirestore();
   const { data: user } = useUser();
   const notify = useNotification();
   const [runningAction, setRunningAction] = useState<'reset' | 'retry' | null>(null);
 
-  const ciBuilds = firestore.collection('ciBuilds').where('relatedJobId', '==', ciJobId);
-  const { status: buildStatus, data = [] } = useFirestoreCollectionData<BuildRecord>(ciBuilds);
+  const ciBuilds = query(
+    collection(useFirestore(), 'ciBuilds') as CollectionReference<BuildRecord>,
+    where('relatedJobId', '==', ciJobId),
+  );
+  const { status: buildStatus, data = [] } = useFirestoreCollectionData(ciBuilds, {
+    idField: 'NO_ID_FIELD',
+  });
 
   if (buildStatus === 'loading') return null;
 

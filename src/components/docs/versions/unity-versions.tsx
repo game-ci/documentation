@@ -1,4 +1,5 @@
 import React from 'react';
+import { collection, orderBy, query, where, type CollectionReference } from 'firebase/firestore';
 import { useFirestore, useFirestoreCollectionData } from 'reactfire';
 import UnityVersion from '@site/src/components/docs/versions/unity-version';
 import MajorEditorVersion from './major-editor-version';
@@ -12,15 +13,15 @@ interface Props {
 }
 
 const UnityVersions = ({ selectedRepoVersion, searchQuery, statusFilter }: Props) => {
-  const firestore = useFirestore();
-  const ciJobs = firestore
-    .collection('ciJobs')
-    .orderBy('editorVersionInfo.major', 'desc')
-    .orderBy('editorVersionInfo.minor', 'desc')
-    .orderBy('editorVersionInfo.patch', 'desc')
-    .where('repoVersionInfo.version', '==', selectedRepoVersion || '__none__');
+  const ciJobs = query(
+    collection(useFirestore(), 'ciJobs') as CollectionReference<CiJob>,
+    orderBy('editorVersionInfo.major', 'desc'),
+    orderBy('editorVersionInfo.minor', 'desc'),
+    orderBy('editorVersionInfo.patch', 'desc'),
+    where('repoVersionInfo.version', '==', selectedRepoVersion || '__none__'),
+  );
 
-  const { status, data } = useFirestoreCollectionData<CiJob>(ciJobs);
+  const { status, data } = useFirestoreCollectionData(ciJobs, { idField: 'NO_ID_FIELD' });
 
   if (!selectedRepoVersion) return null;
   const isLoading = status === 'loading';
