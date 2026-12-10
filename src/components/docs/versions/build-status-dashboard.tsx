@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, query, where } from 'firebase/firestore';
 import { useFirestore, useFirestoreCollectionData } from 'reactfire';
 import { countPublishedBuilds } from './count-published-builds';
+import styles from './build-status-dashboard.module.css';
 
 interface Props {
   selectedRepoVersion: string | undefined;
@@ -126,16 +127,18 @@ const BuildStatusDashboard = ({ selectedRepoVersion }: Props) => {
         <span style={statStyle('#ef4444')}>
           Failed: <strong>{shown(failedBuilds?.length)}</strong>
         </span>
-        {maxedOut > 0 && (
-          <span style={statStyle('#b45309')}>
-            Stuck (15+): <strong>{maxedOut}</strong>
-          </span>
-        )}
-        {staleStarted > 0 && (
-          <span style={statStyle('#92400e')}>
-            Started 45m+: <strong>{staleStarted}</strong>
-          </span>
-        )}
+        <span className={styles.warnings}>
+          {maxedOut > 0 && (
+            <span style={statStyle('#b45309')}>
+              Stuck (15+): <strong>{maxedOut}</strong>
+            </span>
+          )}
+          {staleStarted > 0 && (
+            <span style={statStyle('#92400e')}>
+              Started 45m+: <strong>{staleStarted}</strong>
+            </span>
+          )}
+        </span>
         <span style={statStyle('#475569')}>
           Oldest started: <strong>{builds ? formatAgeMinutes(oldestStarted) : placeholder}</strong>
         </span>

@@ -1,0 +1,17 @@
+/* Wide screens fit the warnings in the stats row. Where they would wrap, they get the last row,
+   kept even when empty, so their arrival moves nothing below them. */
+.warnings {
+  display: contents;
+}
+
+@media (max-width: 996px) {
+  .warnings {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    /* One chip: 0.85em text at the inherited line height, plus 4px padding and 1px border each side. */
+    min-height: calc(0.85 * 1lh + 10px);
+  }
+}
