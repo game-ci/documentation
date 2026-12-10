@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { collection, query, where } from 'firebase/firestore';
 import { useFirestore, useFirestoreCollectionData, useUser } from 'reactfire';
 import BuildFailureDetails from '@site/src/components/docs/versions/builds/build-failure-details';
 import { SimpleAuthCheck } from '@site/src/components/auth/safe-auth-check';
@@ -57,7 +58,6 @@ const BulkActions = ({ selectedIds, onClear }: { selectedIds: string[]; onClear:
       const batchSize = 5;
       for (let offset = 0; offset < selectedIds.length; offset += batchSize) {
         const batch = selectedIds.slice(offset, offset + batchSize);
-        // eslint-disable-next-line no-await-in-loop -- sequential batching is intentional
         const results = await Promise.allSettled(
           batch.map((buildId) => callEndpoint(endpoint, { buildId })),
         );
@@ -133,9 +133,12 @@ const Builds = ({ ciJobId, repoVersionInfo, editorVersionInfo }: Props) => {
   const loading = <p>Fetching builds...</p>;
   const [selectedBuilds, setSelectedBuilds] = useState<Set<string>>(new Set());
 
-  const ciBuilds = useFirestore().collection('ciBuilds').where('relatedJobId', '==', ciJobId);
+  const ciBuilds = query(
+    collection(useFirestore(), 'ciBuilds'),
+    where('relatedJobId', '==', ciJobId),
+  );
 
-  const { status, data } = useFirestoreCollectionData<{ [key: string]: any }>(ciBuilds);
+  const { status, data } = useFirestoreCollectionData(ciBuilds, { idField: 'NO_ID_FIELD' });
   const isLoading = status === 'loading';
 
   if (isLoading) {
