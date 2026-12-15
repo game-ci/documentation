@@ -567,10 +567,21 @@ or the job may simply stop mid-build.
 
 #### Explanation
 
-Exit code `137` is a `SIGKILL` signal, not a Unity error code. There are two common sources, and
+Exit code `137` is a `SIGKILL` signal, not a Unity error code. There are three common sources, and
 they need different fixes:
 
-**1. Memory pressure (OOM kill).** The Docker container has a memory limit set by
+**1. Stale Unity helper PID files in a cached Library.** Unity records the PIDs of helper processes
+in `Library/burst.pid`, `Library/ilpp.pid`, and `Library/MSBuild/buildhost.pid`, and kills those
+PIDs as "lingering" helpers when the next editor starts — without checking what they now are. Every
+Linux container starts its PID numbering from 1, so a PID file restored from a Library cache
+(`actions/cache`) can point at a completely different process in the new container, sometimes the
+new editor itself, which then dies with `Killed` / exit `137`. Unity 6000.6 bundles the Burst
+client into the editor, which makes this much more likely. Symptoms: runs fail with 137 only when
+restoring a Library cache, raising `dockerMemoryLimit` does not help, and old `unity-builder` v4/v5
+actions are affected because they never clean these files up. CLI `v0.1.74` and newer (including
+`v0.1.82`) remove all of them before Unity starts.
+
+**2. Memory pressure (OOM kill).** The Docker container has a memory limit set by
 [`dockerMemoryLimit`](/docs/github/builder#dockermemorylimit): by default 95% of the host's total
 memory on Linux, 80% on Windows, and 75% on other platforms. If the build exceeds it, the kernel's
 OOM killer sends `SIGKILL` to a process (usually Unity or a compiler worker). A standard 16 GB Linux
@@ -583,7 +594,7 @@ physically has, and setting it near or above the machine's total memory risks a 
 If Unity genuinely needs more memory than the runner has, use a larger runner or reduce peak memory
 as described in [Build runs out of memory](#build-runs-out-of-memory-il2cpp-burst-or-llvm).
 
-**2. Runner timeout or cancellation.** GitHub Actions force-kills a job when it reaches
+**3. Runner timeout or cancellation.** GitHub Actions force-kills a job when it reaches
 `timeout-minutes` or is cancelled, which also surfaces as exit code `137`. If the build log
 contains `Build failed, with exit code 137`, Unity itself was killed inside the container (usually
 OOM). If the log simply stops and the Actions UI reports that the job timed out or was cancelled,
@@ -593,6 +604,10 @@ the timeout — not memory — is the cause.
 
 - Look for `Build failed, with exit code 137` in the log to tell an in-container kill from a runner
   timeout.
+- For stale PID files: use GameCI CLI `v0.1.74` or newer (for example `unity-builder@v6` with the
+  default `cliVersion: latest`), or delete `Library/*.pid` and `Library/MSBuild/buildhost.pid` before
+  the build and refresh your Library cache. Testing once without restoring the Library cache is a
+  quick way to confirm this cause.
 - For OOM: reduce import/IL2CPP worker counts as described in
   [Controlling import and IL2CPP worker parallelism](#controlling-import-and-il2cpp-worker-parallelism),
   or use a larger runner. Do not assume raising `dockerMemoryLimit` above the runner's RAM will help.
@@ -927,9 +942,10 @@ and apply the correct fix. For full details, see
 
 ### Build killed with exit code 137
 
-**Category: RESOURCE or TIMEOUT.** OOM kill inside the container, or the runner timing out or cancelling the job.
+**Category: CACHE, RESOURCE or TIMEOUT.** Stale helper PID files in a cached Library, OOM kill inside the container, or the runner timing out or cancelling the job.
 
-- If the log says `Build failed, with exit code 137`, Unity was killed inside the container — usually OOM; reduce worker parallelism or use a larger runner
+- If only cache-restoring runs fail and raising memory does not help, Unity likely killed itself using a stale `Library/*.pid` from the cache (common on Unity 6000.6; affects old v4/v5 actions) — use CLI `v0.1.74`+ or delete the PID files/refresh the cache
+- If the log says `Build failed, with exit code 137` without a cache connection, Unity was killed inside the container — usually OOM; reduce worker parallelism or use a larger runner
 - If the log stops abruptly and the job reports a timeout or cancellation, the runner killed it at `timeout-minutes` — find the hang or raise the timeout
 - Activation and build run sequentially in one container and share one memory limit; `dockerMemoryLimit` cannot exceed the runner's RAM
 
