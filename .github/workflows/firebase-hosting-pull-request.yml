@@ -8,6 +8,9 @@ jobs:
     if: '${{ github.event.pull_request.head.repo.full_name == github.repository }}'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Dependabot pull requests receive no Actions secrets, so they build without a preview.
+      HAS_FIREBASE_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GAME_CI_5559F != '' }}
     steps:
       # Checkout
       - uses: actions/checkout@v4
@@ -56,7 +59,11 @@ jobs:
         run: yarn build
 
       # Deploy
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Skip preview without Firebase credentials
+        if: env.HAS_FIREBASE_SECRET != 'true'
+        run: echo '::notice::No Firebase service account secret for this pull request; the build passed, the preview deploy is skipped.'
+      - if: env.HAS_FIREBASE_SECRET == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_GAME_CI_5559F }}'
