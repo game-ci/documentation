@@ -864,6 +864,7 @@ On Ubuntu runners with `unity-builder@v6`, that folder is the runner's own home 
 ```yaml
 - name: Create .upmconfig.toml UPM authentication file
   run: |
+    umask 077
     cat > "$HOME/.upmconfig.toml" << 'EOF'
     [npmAuth."https://upm.example.com"]
     alwaysAuth = true
@@ -871,8 +872,14 @@ On Ubuntu runners with `unity-builder@v6`, that folder is the runner's own home 
     EOF
 ```
 
-A self-hosted runner keeps its home directory between jobs. This step replaces any .upmconfig.toml
-already there, and the token stays on that machine until you remove the file.
+This replaces any .upmconfig.toml already in that directory. A self-hosted runner keeps its home
+directory between jobs, so also remove the file in a step after the build:
+
+```yaml
+- name: Remove .upmconfig.toml UPM authentication file
+  if: always()
+  run: rm -f "$HOME/.upmconfig.toml"
+```
 
 On Ubuntu runners with `@v4` and `@v5`, and on Windows runners with any version, that folder is
 `$RUNNER_TEMP/_github_home`:
