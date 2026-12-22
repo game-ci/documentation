@@ -855,19 +855,47 @@ using `sshPublicKeysDirectoryPath` and setting the `GIT_CONFIG_EXTENSIONS` envir
 ## UPM authentication using .upmconfig.toml
 
 Unity requires an .upmconfig.toml to exist in the home directory to authenticate and download
-packages from private UPM registries. To create this file, first create the
-`/home/runner/work/_temp/_github_home` directory, and then create the .upmconfig.toml file inside
-that directory. This action must be done before running the game-ci/unity-builder@v4 action.
+packages from private UPM registries. Unity runs in a container on Ubuntu and Windows runners, so
+create the file in the folder on the runner that is mounted for this purpose, in a step before the
+`unity-builder` action.
+
+On Ubuntu runners with `unity-builder@v6`, that folder is the runner's own home directory:
 
 ```yaml
 - name: Create .upmconfig.toml UPM authentication file
   run: |
-    mkdir /home/runner/work/_temp/_github_home
-    cd /home/runner/work/_temp/_github_home
-    echo "[npmAuth.\"https://upm.example.com\"]" >> .upmconfig.toml
-    echo "alwaysAuth = true" >> .upmconfig.toml
-    echo "token = \"${{ secrets.NPM_TOKEN }}\"" >> .upmconfig.toml
+    umask 077
+    cat > "$HOME/.upmconfig.toml" << 'EOF'
+    [npmAuth."https://upm.example.com"]
+    alwaysAuth = true
+    token = "${{ secrets.NPM_TOKEN }}"
+    EOF
 ```
+
+This step is for GitHub-hosted runners, which start every job with a new home directory. A
+self-hosted runner keeps its home directory between jobs, and several runners can share it. There,
+leave out this step and add the registry once to the .upmconfig.toml of the account that runs the
+jobs.
+
+On Ubuntu runners with `@v4` and `@v5`, and on Windows runners with any version, that folder is
+`$RUNNER_TEMP/_github_home`:
+
+```yaml
+- name: Create .upmconfig.toml UPM authentication file
+  shell: bash
+  run: |
+    mkdir -p "$RUNNER_TEMP/_github_home"
+    cat > "$RUNNER_TEMP/_github_home/.upmconfig.toml" << 'EOF'
+    [npmAuth."https://upm.example.com"]
+    alwaysAuth = true
+    token = "${{ secrets.NPM_TOKEN }}"
+    EOF
+```
+
+On Windows runners, `@v6` also needs a [game-ci/cli](https://github.com/game-ci/cli) release that
+includes [game-ci/cli#370](https://github.com/game-ci/cli/pull/370). The default `cliVersion: latest`
+picks it up once it is released. Earlier CLI releases do not mount the folder, so Unity does not find
+the file.
 
 ## Using preprocessor macros
 
