@@ -892,9 +892,9 @@ On Ubuntu runners with `@v4` and `@v5`, and on Windows runners with any version,
     EOF
 ```
 
-On Windows runners, `@v6` also needs a [game-ci/cli](https://github.com/game-ci/cli) release that
-includes [game-ci/cli#370](https://github.com/game-ci/cli/pull/370). The default `cliVersion: latest`
-picks it up once it is released. Earlier CLI releases do not mount the folder, so Unity does not find
+On Windows runners, `@v6` also needs [game-ci/cli](https://github.com/game-ci/cli)
+[`v0.1.85`](https://github.com/game-ci/cli/releases/tag/v0.1.85) or later, which the default
+`cliVersion: latest` picks up. Earlier CLI releases do not mount the folder, so Unity does not find
 the file.
 
 ## Using preprocessor macros
