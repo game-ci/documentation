@@ -27,6 +27,10 @@ game-ci orchestrate [projectPath] --provider-strategy <strategy>
 workflows should use `game-ci orchestrate` so the command name matches the provider-backed job
 model.
 
+Running on the same local worker? The [Library presets](./04-orchestrate-advanced/01-local-caching.mdx#library-generations)
+(preview) work with `local` and `local-system`. With `local-docker` and cloud providers,
+use the provider's existing storage options.
+
 The CLI owns the high-level command shape. Providers own infrastructure-specific options and job
 execution behavior.
 

@@ -6,28 +6,33 @@ slug: /cli/orchestrate-advanced/local-caching
 
 # Local Caching
 
+For repeat builds on a retained worker, start with [Library generations](#library-generations)
+(preview). The following options also work on releases without that preview.
+
+## Local Provider Cache
+
 The `local`/`local-system` provider strategy has its own filesystem-based cache for the Unity
 `Library` folder and Git LFS objects. It is separate from the cache path used by the `aws`, `k8s`,
 and `local-docker` provider strategies, which have their own pre-existing S3/rclone-backed caching
-and ignore all of the options below.
+and ignore the local provider options in this table.
 
 ```bash
 game-ci orchestrate ./my-unity-project \
   --provider-strategy local \
   --target-platform StandaloneLinux64 \
   --local-cache-enabled \
-  --local-cache-mode move-directory
+  --cache-mode move-directory
 ```
 
-| Option                        | Default | Description                                                                                      |
-| ----------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `--local-cache-enabled`       | `false` | Enable local filesystem Library/LFS caching for the `local`/`local-system` provider.             |
-| `--local-cache-library`       | `true`  | Cache the engine `Library` folder locally (requires `--local-cache-enabled`).                    |
-| `--local-cache-lfs`           | `false` | Cache `.git/lfs` locally (requires `--local-cache-enabled`).                                     |
-| `--local-cache-root`          | empty   | Root directory for the local cache. Defaults to `RUNNER_TEMP/game-ci-cache` or `.game-ci/cache`. |
-| `--local-cache-fallback`      | `false` | Allow restoring from a fallback cache key when the exact key misses.                             |
-| `--local-cache-fallback-keys` | empty   | Comma-separated explicit fallback cache keys to try, in order.                                   |
-| `--local-cache-mode`          | `tar`   | Local cache save/restore mode: `tar`, `move-directory`, or `copy-directory`.                     |
+| Option                        | Default          | Description                                                                                                      |
+| ----------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--local-cache-enabled`       | `false`          | Enable local filesystem Library/LFS caching for the `local`/`local-system` provider.                             |
+| `--local-cache-library`       | `true`           | Cache the engine `Library` folder locally (requires `--local-cache-enabled`).                                    |
+| `--local-cache-lfs`           | `false`          | Cache `.git/lfs` locally (requires `--local-cache-enabled`).                                                     |
+| `--local-cache-root`          | empty            | Root directory for the local cache. Defaults to `RUNNER_TEMP/game-ci-cache` or `.game-ci/cache`.                 |
+| `--local-cache-fallback`      | `false`          | Allow restoring from a fallback cache key when the exact key misses.                                             |
+| `--local-cache-fallback-keys` | empty            | Comma-separated explicit fallback cache keys to try, in order.                                                   |
+| `--cache-mode`                | `move-directory` | Save and restore with `move-directory`, `copy-directory` or `tar`. The deprecated alias is `--local-cache-mode`. |
 
 These options only affect the `local`/`local-system` provider strategy. `aws`, `k8s`, and
 `local-docker` use a separate, pre-existing Library/LFS caching path and ignore them entirely.
@@ -135,7 +140,30 @@ Use `--library-cache-policy` when a runner needs to keep a previous successful i
 during the next build. For example, a cancelled build can leave a partially updated working
 Library. The next job can restore a completed generation instead of starting a cold import.
 
-This policy replaces the Library transfer selected by `--local-cache-mode`. You can still use
+### Start With A Preset
+
+```bash
+game-ci orchestrate ./my-unity-project --provider-strategy local --library-cache-policy retained
+```
+
+- `retained` leaves the working Library in place. Use it for development and multi-step jobs.
+- `rotate` moves the working Library into the cache on same-volume publication. Use it for the
+  last step on a dedicated worker. A restore copies when consuming a generation would leave
+  no complete backup.
+- `off` disables generation handling for this invocation even when inherited through
+  `GAME_CI_LIBRARY_CACHE_POLICY`. Existing local cache settings remain in effect.
+
+The two presets store up to two completed generations under `~/.game-ci/unity-libraries`
+per scope and platform family, with a 5 GiB free-space reserve during copies. They separate
+checkout paths, CLI and Unity build profiles, and GitHub repository, event and ref when
+available. The presets do not enable LFS scans, timestamp changes, shared seeds or
+cross-project restores. Use different workspaces and storage permissions for different trust levels.
+See the `[LibraryCache]` log for restore source, transfer mode and duration.
+
+### Customize Storage And Sharing
+
+To choose a drive, share across trusted clones or adjust the reserve, replace the preset with
+JSON. This policy replaces the Library transfer selected by `--cache-mode`. You can still use
 `--local-cache-lfs` with `--local-cache-enabled` to cache Git LFS objects separately.
 
 ```bash

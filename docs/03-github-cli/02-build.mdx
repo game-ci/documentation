@@ -42,6 +42,24 @@ game-ci build ./my-unity-project \
   --build-name MyGame
 ```
 
+### Speed Up Repeat Unity Jobs
+
+The [Library presets](./04-orchestrate-advanced/01-local-caching.mdx#library-generations)
+are available in the [CLI preview](https://github.com/game-ci/cli/pull/376). On a retained
+worker, use the same project path, profile and target for repeated builds and tests.
+
+```bash
+game-ci build ./my-unity-project --target-platform StandaloneLinux64 --library-cache-policy retained
+game-ci test ./my-unity-project --docker --target-platform StandaloneLinux64 --library-cache-policy retained
+```
+
+To set the preset once for supported steps, use `GAME_CI_LIBRARY_CACHE_POLICY=retained`.
+Override it with `--library-cache-policy off` for one invocation. This leaves existing
+cache modes alone and does not clear the working Library. Scope the environment variable to
+project builds and Docker-mode project tests. Native `unity test` and package tests do not use it.
+
+### Unity Options
+
 Common Unity options:
 
 | Option                       | Default                                        | Description                                                                                                                                                                                                                                                               |
