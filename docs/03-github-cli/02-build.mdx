@@ -58,6 +58,11 @@ Override it with `--library-cache-policy off` for one invocation. This leaves ex
 cache modes alone and does not clear the working Library. Scope the environment variable to
 project builds and Docker-mode project tests. Native `unity test` and package tests do not use it.
 
+If a pull request only edits existing C# files, you can
+[check the affected assemblies with Roslyn](./04-orchestrate-advanced/05-compiler-checks.mdx)
+on a worker without Unity. A trusted Unity build supplies the compiler inputs. Skip the separate
+check when your job already builds the player.
+
 ### Unity Options
 
 Common Unity options:
