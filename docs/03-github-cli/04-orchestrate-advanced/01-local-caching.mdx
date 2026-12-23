@@ -6,6 +6,8 @@ slug: /cli/orchestrate-advanced/local-caching
 
 # Local Caching
 
+For multiple retained snapshots or read-only seeds, see the [Unity cache preview](/docs/cli/orchestrate-advanced/unity-cache-and-compile). The options below keep their current defaults.
+
 The `local`/`local-system` provider strategy has its own filesystem-based cache for the Unity
 `Library` folder and Git LFS objects. It is separate from the cache path used by the `aws`, `k8s`,
 and `local-docker` provider strategies, which have their own pre-existing S3/rclone-backed caching

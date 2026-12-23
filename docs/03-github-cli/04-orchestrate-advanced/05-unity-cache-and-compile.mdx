@@ -1,0 +1,95 @@
+---
+description: 'Keep warm Unity imports on self-hosted runners and check C# with a trusted compiler snapshot.'
+sidebar_position: 5
+sidebar_label: Unity cache and compiler checks
+slug: /cli/orchestrate-advanced/unity-cache-and-compile
+---
+
+# Reuse Unity imports and check C#
+
+:::note Preview
+These options are proposed in [game-ci/cli#376](https://github.com/game-ci/cli/pull/376).
+Use a build that includes that change. Check your installed command's `--help` before enabling them.
+:::
+
+Choose the work each job needs to do.
+
+| Job                                                        | Recommended path                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------ |
+| Build a player or run Editor tests                         | Restore a compatible Library and let Unity compile.          |
+| Check edits to existing C# files                           | Replay a trusted compiler snapshot with the current sources. |
+| Change packages, assembly definitions or source membership | Build in Unity and refresh the snapshot after success.       |
+
+## Retain imports on a runner
+
+Start with a dedicated directory outside the checkout. Give each concurrent job its own workspace.
+Keep the same scope across branches that share a profile. Change it when you change build flags,
+content sets or architecture in ways that make reuse unsafe.
+
+```sh
+policy='{"root":"/mnt/cache/unity","scope":"sample/client","retain":2,"minFreeGiB":20}'
+game-ci build ./game --engine unity --targetPlatform StandaloneLinux64 --libraryCachePolicy "$policy"
+```
+
+The first build can populate an empty store. On later jobs the CLI can reuse a clean Library in
+place or restore a generation containing imports, Bee and shader data. It separates Editor versions,
+host systems, host architectures and targets. Within a scope it prefers matching package inputs and
+branches. Unity reconciles differences after a fallback.
+
+You can pass the same policy to `game-ci test ./game --docker --local` or
+`game-ci orchestrate ./game --providerStrategy local`. The orchestrator plugin accepts
+`libraryCachePolicy`. This replaces the local Library transfer for the job. Omit the policy to keep
+your [current caching strategy](/docs/cli/orchestrate-advanced/local-caching).
+
+### Recover from a missing or interrupted cache
+
+- Use `snapshot` (the default) when later steps need the Library. Incomplete generations are ignored.
+- Set `"transfer":"rotate"` for a dedicated workspace on the cache volume. Publication can move the
+  Library out of the project. A restore keeps a spare generation and copies when a move is unsafe.
+- Add `"fallbackScopes":["sample/base"]` to allow a compatible donor after local candidates run out.
+  Use `"seeds":["/mnt/seeds/unity"]` for additional stores in the same format.
+- Set `"requireWarm":true` only after populating the store if a cold import would exceed the job budget.
+  Keep enough disk space for staging. `minFreeGiB` checks available space during copies.
+
+:::caution Keep trusted builds separate
+Cached Libraries, compiler tools and analyzers can execute code. Use separate stores for different
+trust boundaries. For untrusted jobs mount trusted inputs read-only, set `"readOnly":true` on the
+Library policy and isolate the checkout. The flag alone cannot enforce filesystem permissions.
+:::
+
+### Check Git LFS content
+
+A warm Library cannot replace missing assets. Initialize the required submodules and install a
+Git LFS version supporting `git lfs ls-files --json`. Add one of these fields to the policy.
+
+- `"lfs":{"mode":"verify"}` stops before Unity if files remain pointers.
+- `"lfs":{"mode":"repair","donors":["/mnt/donor/.git/lfs/objects"]}` also attempts local repair.
+  The CLI verifies donor object size and SHA-256, checks out affected repositories and verifies again.
+
+If content is still missing, fetch it in your authenticated checkout step and retry.
+
+## Check existing C# sources without launching Unity
+
+After a successful trusted build, capture the actual Bee response files in dependency order.
+Replace the example paths with yours. Use snapshot transfer so the Library is still available.
+Give each target, compiler version and profile a dedicated store outside the checkout.
+
+```sh
+game-ci orchestrate ./game --captureCompilerSnapshot /mnt/compiler/client-linux \
+  --compileResponse Library/Bee/artifacts/example.dag/Core.rsp \
+                    Library/Bee/artifacts/example.dag/Gameplay.rsp
+```
+
+On the validation worker, mount that store read-only and check out the candidate sources.
+Point `--compilerPath` at the same trusted compiler used for the snapshot.
+
+```sh
+game-ci orchestrate ./game --compileOnly \
+  --compilerPath /opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll \
+  --compilerSnapshot /mnt/compiler/client-linux
+```
+
+Replay checks the selected assemblies, including any downstream consumers you listed.
+It does not create a player, run tests or reproduce Unity IL postprocessing. If the graph has
+changed or inputs are missing, schedule a full build explicitly. A compiler error fails the check.
+Serialize captures to the same store. Interrupted captures leave the previous generation selected.

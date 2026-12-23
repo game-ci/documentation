@@ -23,7 +23,9 @@ Everything on this page and its sub-pages is capability that goes beyond invokin
 - **[Engine launch wrapper](/docs/cli/orchestrate-advanced/launch-wrapper)** — wrapping the engine's
   own process launch, not the whole build step.
 
-All of it lives under `game-ci orchestrate` (`--provider-strategy local` / `local-system`, unless
-noted otherwise) rather than on `build`/`test`/`activate`, because each one is a real behavior
-change or a standing infrastructure concern — the kind of thing you opt into deliberately for a
-specific runner or pipeline, not something every `game-ci build` invocation should carry implicitly.
+- **[Reuse Unity imports and check C#](/docs/cli/orchestrate-advanced/unity-cache-and-compile)** covers
+  versioned Library snapshots, local LFS repair and compiler-only jobs.
+
+Use `game-ci orchestrate` with the `local` or `local-system` provider for local orchestration.
+Library generations are also available to `build` and Docker-based `test` jobs in the preview
+described in the guide.
