@@ -6,8 +6,16 @@ slug: /cli/orchestrate-advanced/local-caching
 
 # Local Caching
 
-For repeat builds on a retained worker, start with [Library generations](#library-generations)
-(preview). The following options also work on releases without that preview.
+**Existing workflows keep their cache settings.** Local filesystem caching and
+[Library generations](#library-generations) are separate opt-ins. Enabling the local cache
+alone still selects `move-directory` by default. It does not start keeping generations.
+
+| Runner or job                                   | What to choose                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disposable worker with no persistent volume     | Use your CI service's cache or your provider's storage. A local cache disappears with the worker.                                                                   |
+| Local orchestrator with one cache entry per key | Enable the [local provider cache](#local-provider-cache). Pick a [transfer mode](#choosing-a-cache-mode) for your storage.                                          |
+| Trusted worker that needs a recovery copy       | Opt into [Library generations](#library-generations) (preview). Choose `retained` if later steps need the Library, or `rotate` for a dedicated worker's final step. |
+| Several trusted checkouts sharing imports       | Use a [JSON policy](#customize-storage-and-sharing) (preview) for an explicit scope, read-only seeds or a custom disk reserve.                                      |
 
 ## Local Provider Cache
 
@@ -39,22 +47,17 @@ These options only affect the `local`/`local-system` provider strategy. `aws`, `
 
 ## Choosing A Cache Mode
 
-| Mode             | Behavior                                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `tar`            | Archive/extract the engine cache folder (`Library` for Unity). Portable, but pays an archive/extract cost every run.       |
-| `move-directory` | An O(1) same-volume move/rename swap of a per-runner `Library` backup into place. No copy, no compression — just a rename. |
-| `copy-directory` | Plain recursive directory copy, no archive step. Simpler than `tar`, still pays a full-copy cost.                          |
+| Mode                       | When to use it                                                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `move-directory` (default) | One job owns the cache entry. Keep the cache and checkout on the same volume for fast renames.                                         |
+| `copy-directory`           | Other jobs need to read the entry during a build. A recursive copy keeps the source available at the cost of extra disk space and I/O. |
+| `tar`                      | You need an archive to transport or store. Budget time to pack and extract it on each run.                                             |
 
-`move-directory` is a destructive transfer rather than a shared cache copy: restore moves the
-cached directory into the workspace, and save moves it back. It requires the cache root and the
-project's `Library` folder to be on the same filesystem volume. A cross-volume rename fails; there
-is no automatic copy fallback. Use `copy-directory` when the paths may be on different volumes or
-when multiple builds need the same cache entry concurrently.
+With `move-directory`, an exact restore moves the entry into the workspace and a save moves it
+back. If a rename crosses volumes (`EXDEV`) or the OS refuses it (`EPERM`), the CLI stages a copy
+before removing the source. Look for `copied instead` in the log if a move seems slow.
 
 Git LFS caching is independent of this mode and uses a tar archive when enabled.
-
-If you need several recoverable copies of the same Library, see
-[Library generations](#library-generations). Start with a single cache mode above if one copy is enough.
 
 ## Fallback Keys
 
@@ -74,7 +77,7 @@ available.
 `--local-cache-root` defaults to `RUNNER_TEMP/game-ci-cache` when `RUNNER_TEMP` is set (matching
 GitHub Actions self-hosted runner conventions), otherwise `.game-ci/cache` relative to the working
 directory. Set it explicitly when your self-hosted runner's persistent cache volume lives somewhere
-else, or when `move-directory` mode needs to share a volume with the project checkout.
+else, or to keep `move-directory` transfers on the same volume as the checkout.
 
 ## Cache Floor On Import Success
 
@@ -136,9 +139,10 @@ real error is still what gets thrown/reported.
 Use a CLI build containing that change. Existing local cache settings keep their defaults.
 :::
 
-Use `--library-cache-policy` when a runner needs to keep a previous successful import available
-during the next build. For example, a cancelled build can leave a partially updated working
-Library. The next job can restore a completed generation instead of starting a cold import.
+Use `--library-cache-policy` to keep a previous successful import available if a cancelled build
+leaves a partially updated Library. Either preset or a JSON policy handles the Library in place
+of `--cache-mode`. No `--local-cache-enabled` flag is required for generations. You can still use
+`--local-cache-enabled --local-cache-lfs` for Git LFS objects separately.
 
 ### Start With A Preset
 
@@ -163,8 +167,8 @@ See the `[LibraryCache]` log for restore source, transfer mode and duration.
 ### Customize Storage And Sharing
 
 To choose a drive, share across trusted clones or adjust the reserve, replace the preset with
-JSON. This policy replaces the Library transfer selected by `--cache-mode`. You can still use
-`--local-cache-lfs` with `--local-cache-enabled` to cache Git LFS objects separately.
+JSON. Supply both `root` and `scope`. JSON defaults to snapshot transfers, two complete generations
+and **no free-space reserve**. Set `minFreeGiB` explicitly to keep a reserve.
 
 ```bash
 game-ci orchestrate ./my-unity-project \
@@ -185,7 +189,7 @@ The orchestrator plugin uses the input name `libraryCachePolicy`.
 
 | Policy field                       | When to use it                                                                                                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `"transfer":"snapshot"`            | The default keeps the Library available after publication, including for [compiler snapshot capture](./05-compiler-checks.mdx).                                    |
+| `"transfer":"snapshot"`            | Keeps the Library available after publication, including for [compiler snapshot capture](./05-compiler-checks.mdx).                                                |
 | `"transfer":"rotate"`              | On a dedicated runner, move the Library after the last step that needs it. A restore copies if moving would consume the only complete generation or cross volumes. |
 | `"retain":2`                       | Keep two complete generations per scope and platform family. Increase this for more recovery points.                                                               |
 | `"fallbackScopes":["sample/base"]` | Try compatible profiles in order after exhausting the primary scope.                                                                                               |
