@@ -20,6 +20,27 @@ Choose the work each job needs to do.
 | Check edits to existing C# files                           | Replay a trusted compiler snapshot with the current sources. |
 | Change packages, assembly definitions or source membership | Build in Unity and refresh the snapshot after success.       |
 
+## Reuse a checkout before updating submodules
+
+Skip this step if your checkout action has already updated the submodules. It helps when two
+trusted workspaces on the same worker need the same commits and the second workspace still
+has an older checkout. Use separate, non-nested clones with their own `.git` directories.
+Pass the absolute path to the trusted parent. Both paths must point to repository roots.
+
+First check out the requested superproject revision in `./child` with recursive updates disabled.
+Then run these commands from the directory containing `child`.
+
+```sh
+game-ci orchestrate ./child --seedSubmodulesFrom /mnt/work/trusted-parent
+git -C ./child submodule update --init --recursive
+```
+
+The first command only prepares Git objects. It looks for initialized direct submodules where
+the parent submodule's HEAD matches the commit recorded in the child's index for that path.
+Look for `seeded` (copied locally), `present` (already available) and `skipped` in the log.
+The second command checks out the requested commits and handles missing and nested repositories.
+Keep your usual Git credentials available for that step. Git LFS objects need separate handling.
+
 ## Retain imports on a runner
 
 Start with a dedicated directory outside the checkout. Give each concurrent job its own workspace.
@@ -41,6 +62,22 @@ You can pass the same policy to `game-ci test ./game --docker --local` or
 `libraryCachePolicy`. This replaces the local Library transfer for the job. Omit the policy to keep
 your [current caching strategy](/docs/cli/orchestrate-advanced/local-caching).
 
+### Verify reuse on a second job
+
+Run the build twice on the same worker with the same policy and target. Check the
+`[LibraryCache]` lines in each log.
+
+1. On an empty store, expect `restore=miss` and, after a successful build, a publication with
+   `quality=complete`.
+2. Look for `restore=workspace` when reusing the working Library or `restore=exact` when restoring
+   a matching snapshot into a fresh checkout. Compare `elapsedMs` with the time Unity spends importing.
+3. A `fallback-branch`, `fallback-packages` or `fallback-scope` result means a compatible generation
+   was available. Unity may need to reimport changed assets.
+
+If the second job still misses, check that it can see the same cache volume and uses the same
+scope, Editor version and target. Try a fresh checkout before deleting any cache. The CLI leaves
+an existing unmanaged Library in place.
+
 ### Recover from a missing or interrupted cache
 
 - Use `snapshot` (the default) when later steps need the Library. Incomplete generations are ignored.
@@ -50,6 +87,11 @@ your [current caching strategy](/docs/cli/orchestrate-advanced/local-caching).
   Use `"seeds":["/mnt/seeds/unity"]` for additional stores in the same format.
 - Set `"requireWarm":true` only after populating the store if a cold import would exceed the job budget.
   Keep enough disk space for staging. `minFreeGiB` checks available space during copies.
+
+When another job holds the rotation lock, the CLI can copy a generation and defer cleanup.
+If rotation stays blocked after a runner crash, stop all jobs using that cache slot and check
+its write permissions. Remove an abandoned `.rotation-lock` directory only after confirming
+that no process is using the slot. Leave completed generations intact.
 
 :::caution Keep trusted builds separate
 Cached Libraries, compiler tools and analyzers can execute code. Use separate stores for different
@@ -73,6 +115,8 @@ If content is still missing, fetch it in your authenticated checkout step and re
 After a successful trusted build, capture the actual Bee response files in dependency order.
 Replace the example paths with yours. Use snapshot transfer so the Library is still available.
 Give each target, compiler version and profile a dedicated store outside the checkout.
+If you tried an earlier preview, recapture version 1 snapshots. Version 2 preserves the
+directory structure that determines which analyzer settings apply to each source file.
 
 ```sh
 game-ci orchestrate ./game --captureCompilerSnapshot /mnt/compiler/client-linux \
