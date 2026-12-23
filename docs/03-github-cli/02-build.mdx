@@ -8,11 +8,10 @@ slug: /cli/build
 # Engine Commands
 
 :::info Looking for caching, retry, or hooks?
-`build`, `test`, and `activate` are deliberately thin, engine-invocation wrappers, and stay that way
-on purpose. Caching, build retry/recovery, middleware/hooks, and wrapping the engine's own process
-launch are not core capabilities — they live under
-[`game-ci orchestrate`](/docs/cli/remote-builds), specifically its
-[advanced topics](/docs/cli/orchestrate-advanced).
+Start with [Orchestrate: advanced topics](./04-orchestrate-advanced/00-overview.mdx).
+For Unity builds and local Docker tests, the
+[Library generations preview](./04-orchestrate-advanced/01-local-caching.mdx#library-generations)
+also supports reusing imports directly on the worker.
 :::
 
 The CLI resolves engine commands from the project at the current directory, or the project path

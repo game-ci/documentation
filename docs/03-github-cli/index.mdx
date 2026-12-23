@@ -168,16 +168,15 @@ wrappers: resolve the engine, set up the environment, run the engine, activate/r
 when needed. They stay that way on purpose, so the core command surface is easy to read, easy to
 audit, and unlikely to change out from under you.
 
-Anything that goes beyond invoking the engine once — caching, retry/recovery, extensibility hooks,
-wrapping the engine's own process launch — belongs to `game-ci orchestrate` instead, not to core.
-See [Orchestrate](/docs/cli/remote-builds) and its
-[advanced topics](/docs/cli/orchestrate-advanced/local-caching) for that surface.
+Use [Orchestrate](/docs/cli/remote-builds) for provider-backed jobs. Its
+[advanced topics](/docs/cli/orchestrate-advanced) cover local caching, retry and recovery,
+middleware, launch wrappers and the Unity compiler checks preview.
 
 ## Next Steps
 
 - [Engine commands](/docs/cli/build) - run builds, tests, and custom engine methods
 - [Orchestrate](/docs/cli/remote-builds) - load provider plugins and run provider-backed jobs
-- [Orchestrate: advanced topics](/docs/cli/orchestrate-advanced/local-caching) - caching,
+- [Orchestrate: advanced topics](/docs/cli/orchestrate-advanced) - caching,
   middleware/hooks, build retry, and the engine launch wrapper
 - [Configuration and plugins](/docs/cli/configuration-and-plugins) - configure `.game-ci.yml` and
   plugins

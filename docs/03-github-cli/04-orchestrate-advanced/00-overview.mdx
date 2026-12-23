@@ -1,5 +1,5 @@
 ---
-description: 'Advanced game-ci orchestrate features for local builds: Library and LFS caching, middleware hooks, build retries and an engine launch wrapper.'
+description: 'Advanced game-ci orchestrate features for local builds: Library and LFS caching, middleware hooks, build retries an engine launch wrapper and Unity compiler checks.'
 sidebar_position: 0
 sidebar_label: Why This Lives Here
 slug: /cli/orchestrate-advanced
@@ -21,11 +21,10 @@ Everything on this page and its sub-pages is capability that goes beyond invokin
 - **[Build retry and recovery](/docs/cli/orchestrate-advanced/build-retry)** — opt-in
   classify/decide/retry recovery for known transient Unity build failures.
 - **[Engine launch wrapper](/docs/cli/orchestrate-advanced/launch-wrapper)** — wrapping the engine's
-  own process launch, not the whole build step.
+  own process launch, including serialization with a lock.
+- **[Unity compiler checks](./05-compiler-checks.mdx)** (preview) — check edits to existing C#
+  sources using inputs from a trusted Unity build.
 
-- **[Reuse Unity imports and check C#](/docs/cli/orchestrate-advanced/unity-cache-and-compile)** covers
-  versioned Library snapshots, local LFS repair and compiler-only jobs.
-
-Use `game-ci orchestrate` with the `local` or `local-system` provider for local orchestration.
-Library generations are also available to `build` and Docker-based `test` jobs in the preview
-described in the guide.
+Start with the [local provider](../03-remote-builds.mdx#local-system) to run an orchestrated
+job on your own runner. See [Local Caching](./01-local-caching.mdx) to choose a transfer mode
+or try the optional Library generations preview.

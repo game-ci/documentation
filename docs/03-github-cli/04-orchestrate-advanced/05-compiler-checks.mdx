@@ -1,0 +1,78 @@
+---
+description: 'Check existing Unity C# sources with game-ci orchestrate using Bee response files from a trusted build.'
+sidebar_position: 5
+slug: /cli/orchestrate-advanced/compiler-checks
+---
+
+# Unity Compiler Checks
+
+:::note Preview
+These commands require a CLI build containing [game-ci/cli#376](https://github.com/game-ci/cli/pull/376).
+:::
+
+Use `game-ci orchestrate --compile-only` for a quick check when a pull request edits existing C#
+files. It runs Roslyn against inputs from a previous Unity build without launching the Editor
+or starting a provider.
+
+If your job already [builds a player](../02-build.mdx#unity-commands), let Unity compile the
+project as part of that build. Use Unity when adding or deleting sources, changing assembly
+definitions or packages, running tests or producing a player.
+
+## Checking A Local Workspace
+
+Start with a successful Unity build for the same Editor version, target and project settings.
+Keep its `Library` in the workspace. Unity's Bee build system writes a response file for each
+assembly. Replace the example paths with your own and list dependencies before their consumers.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity \
+  --compile-only \
+  --compiler-path /opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll \
+  --compile-response Library/Bee/artifacts/example.dag/Core.rsp \
+                     Library/Bee/artifacts/example.dag/Gameplay.rsp
+```
+
+Here, `Gameplay` references `Core`. The check compiles `Core` first and passes the new assembly
+to `Gameplay`. Outputs go into a temporary directory, leaving the cached assemblies intact.
+Use the matching compiler executable or a managed `csc.dll` with `dotnet` on your path.
+
+## Checking A Pull Request On Another Worker
+
+A compiler snapshot contains the inputs for a set of assemblies. A
+[Library generation](./01-local-caching.mdx#library-generations) keeps Unity imports for future
+Editor jobs. You can use either feature independently.
+
+:::caution Trusted compiler inputs
+Analyzers and generators can execute code. Use a trusted workflow, compiler and snapshot.
+Mount the snapshot read-only and isolate the pull request checkout from trusted jobs.
+:::
+
+### Capture Inputs In A Trusted Build
+
+After a successful trusted build, capture the actual Bee response files in dependency order.
+Replace the example paths with yours. Use snapshot transfer so the Library is still available.
+Give each target, compiler version and profile a dedicated store outside the checkout.
+If you tried an earlier preview, recapture version 1 snapshots. Version 2 preserves the
+directory structure that determines which analyzer settings apply to each source file.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity --capture-compiler-snapshot /mnt/compiler/client-linux \
+  --compile-response Library/Bee/artifacts/example.dag/Core.rsp \
+                    Library/Bee/artifacts/example.dag/Gameplay.rsp
+```
+
+### Replay Against The Proposed Changes
+
+On the validation worker, mount that store read-only and check out the candidate sources.
+Point `--compiler-path` at the same trusted compiler used for the snapshot.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity --compile-only \
+  --compiler-path /opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll \
+  --compiler-snapshot /mnt/compiler/client-linux
+```
+
+Replay checks the selected assemblies, including any downstream consumers you listed.
+It does not create a player, run tests or reproduce Unity IL postprocessing. If the graph has
+changed or inputs are missing, schedule a full build explicitly. A compiler error fails the check.
+Serialize captures to the same store. Interrupted captures leave the previous generation selected.

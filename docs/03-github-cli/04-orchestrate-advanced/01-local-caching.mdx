@@ -6,8 +6,6 @@ slug: /cli/orchestrate-advanced/local-caching
 
 # Local Caching
 
-For multiple retained snapshots or read-only seeds, see the [Unity cache preview](/docs/cli/orchestrate-advanced/unity-cache-and-compile). The options below keep their current defaults.
-
 The `local`/`local-system` provider strategy has its own filesystem-based cache for the Unity
 `Library` folder and Git LFS objects. It is separate from the cache path used by the `aws`, `k8s`,
 and `local-docker` provider strategies, which have their own pre-existing S3/rclone-backed caching
@@ -49,6 +47,9 @@ is no automatic copy fallback. Use `copy-directory` when the paths may be on dif
 when multiple builds need the same cache entry concurrently.
 
 Git LFS caching is independent of this mode and uses a tar archive when enabled.
+
+If you need several recoverable copies of the same Library, see
+[Library generations](#library-generations). Start with a single cache mode above if one copy is enough.
 
 ## Fallback Keys
 
@@ -122,3 +123,94 @@ unrecognized override falls back to the built-in `COMPILE,PACKAGE` default.
 
 The floor-save attempt never masks the original failure: if it fails or is skipped, the build's
 real error is still what gets thrown/reported.
+
+## Library Generations
+
+:::note Preview
+[game-ci/cli#376](https://github.com/game-ci/cli/pull/376) adds the options in this section.
+Use a CLI build containing that change. Existing local cache settings keep their defaults.
+:::
+
+Use `--library-cache-policy` when a runner needs to keep a previous successful import available
+during the next build. For example, a cancelled build can leave a partially updated working
+Library. The next job can restore a completed generation instead of starting a cold import.
+
+This policy replaces the Library transfer selected by `--local-cache-mode`. You can still use
+`--local-cache-lfs` with `--local-cache-enabled` to cache Git LFS objects separately.
+
+```bash
+game-ci orchestrate ./my-unity-project \
+  --provider-strategy local \
+  --target-platform StandaloneLinux64 \
+  --library-cache-policy '{"root":"/mnt/cache/unity","scope":"sample/client","retain":2,"minFreeGiB":20}'
+```
+
+Choose an absolute cache root outside the checkout. Give concurrent jobs separate workspaces.
+Use the same `scope` across branches that share a project and build settings. Choose a different
+scope for incompatible content sets, architectures or build flags. The CLI separates Editor
+versions, host systems, host architectures and targets automatically.
+
+The preview also accepts this policy on Unity `game-ci build` and `game-ci test --docker --local`.
+The orchestrator plugin uses the input name `libraryCachePolicy`.
+
+### Choosing A Transfer Strategy
+
+| Policy field                       | When to use it                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `"transfer":"snapshot"`            | The default keeps the Library available after publication, including for [compiler snapshot capture](./05-compiler-checks.mdx).                                    |
+| `"transfer":"rotate"`              | On a dedicated runner, move the Library after the last step that needs it. A restore copies if moving would consume the only complete generation or cross volumes. |
+| `"retain":2`                       | Keep two complete generations per scope and platform family. Increase this for more recovery points.                                                               |
+| `"fallbackScopes":["sample/base"]` | Try compatible profiles in order after exhausting the primary scope.                                                                                               |
+| `"seeds":["/mnt/seeds/unity"]`     | Read additional stores populated by trusted builds using the same layout.                                                                                          |
+| `"requireWarm":true`               | Stop before Unity on a miss. Enable only after populating the store.                                                                                               |
+| `"minFreeGiB":20`                  | Check available disk space during copies. Allow space for a staged copy alongside the checkout and retained generations.                                           |
+
+:::caution Shared runners
+A cached Library can contain executable code. Keep trusted builds and untrusted changes in
+separate workspaces and stores. For jobs consuming a trusted seed, mount it read-only and set
+`"readOnly":true` to disable publication and consuming moves. Enforce access with filesystem permissions.
+:::
+
+### Verifying A Cache Hit
+
+Run the build twice on the same worker with the same policy and target. Check the
+`[LibraryCache]` lines in each log.
+
+1. On an empty store, expect `restore=miss` and, after a successful build, a publication with
+   `quality=complete`.
+2. Look for `restore=workspace` when reusing the working Library or `restore=exact` when restoring
+   a matching snapshot into a fresh checkout. Compare `elapsedMs` with the time Unity spends importing.
+3. A `fallback-branch`, `fallback-packages` or `fallback-scope` result means a compatible generation
+   was available. Unity may need to reimport changed assets.
+
+If the second job still misses, check that it can see the same cache volume and uses the same
+scope, Editor version and target. Try a fresh checkout before deleting any cache. The CLI leaves
+an existing unmanaged Library in place.
+
+When another job holds the rotation lock, the CLI can copy a generation and defer cleanup.
+If rotation stays blocked after a runner crash, stop all jobs using that cache slot and check
+its write permissions. Remove an abandoned `.rotation-lock` directory only after confirming
+that no process is using the slot. Leave completed generations intact.
+
+### Verifying Git LFS Content
+
+A warm Library cannot replace missing assets. Initialize the required submodules and install a
+Git LFS version supporting `git lfs ls-files --json`. Add one of these fields to the policy.
+
+- `"lfs":{"mode":"verify"}` stops before Unity if files remain pointers.
+- `"lfs":{"mode":"repair","donors":["/mnt/donor/.git/lfs/objects"]}` also attempts local repair.
+  The CLI verifies donor object size and SHA-256, checks out affected repositories and verifies again.
+
+If content is still missing, fetch it in your authenticated checkout step and retry.
+
+### Reducing Recompilation After Git LFS Repair
+
+If a warm build still recompiles scripts after checkout replaces DLLs, add
+`"preserveDllTimestamps":true` to the policy. Use a dedicated checkout with no concurrent writers.
+Run once to record inputs, then compare `timestampsRestored` and `elapsedMs` on the next hit
+with the script compilation time in Unity's Editor log.
+
+The CLI restores an older modification time only when the tracked DLL's path, size and SHA-256
+match the saved generation. The scan covers the current repository's `Assets` and `Packages`
+directories. It skips links, LFS pointers and nested submodule contents. Timestamp precision
+depends on the filesystem. Leave this option off if hashing takes longer than the work it saves.
