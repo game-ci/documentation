@@ -78,6 +78,18 @@ If the second job still misses, check that it can see the same cache volume and 
 scope, Editor version and target. Try a fresh checkout before deleting any cache. The CLI leaves
 an existing unmanaged Library in place.
 
+### Reduce recompilation after Git LFS repair
+
+If a warm build still recompiles scripts after checkout replaces DLLs, add
+`"preserveDllTimestamps":true` to the policy. Use a dedicated checkout with no concurrent writers.
+Run once to record inputs, then compare `timestampsRestored` and `elapsedMs` on the next hit
+with the script compilation time in Unity's Editor log.
+
+The CLI restores an older modification time only when the tracked DLL's path, size and SHA-256
+match the saved generation. The scan covers the current repository's `Assets` and `Packages`
+directories. It skips links, LFS pointers and nested submodule contents. Timestamp precision
+depends on the filesystem. Leave this option off if hashing takes longer than the work it saves.
+
 ### Recover from a missing or interrupted cache
 
 - Use `snapshot` (the default) when later steps need the Library. Incomplete generations are ignored.
