@@ -1,0 +1,153 @@
+---
+description: 'Check changed Unity C# sources with Roslyn and a trusted build snapshot. Run the check from GameCI or integrate it into a CI provider.'
+sidebar_position: 5
+slug: /cli/orchestrate-advanced/compiler-checks
+---
+
+# Unity Compiler Checks
+
+:::note Preview
+Use a CLI or Orchestrator build containing [game-ci/cli#376](https://github.com/game-ci/cli/pull/376).
+Compiler checks are opt-in. Existing builds and tests run as before.
+:::
+
+Use `game-ci orchestrate --compile-only` to check edits to existing C# files on a worker
+without Unity. Roslyn compiles against the same references, defines and analyzer settings
+captured from a trusted Unity build.
+
+| What changed?                                                                       | Which job should run?                                                                       |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Code inside existing C# files                                                       | Check the affected assemblies with Roslyn.                                                  |
+| Source membership, assembly definitions, packages, Editor version or build settings | Run Unity and refresh the snapshot after success.                                           |
+| The job needs a player, import, IL postprocessing or tests                          | Run the [Unity job](../02-build.mdx#unity-commands) directly. Skip the extra compiler pass. |
+
+## Check A Pull Request Without Unity
+
+The first step runs on your trusted build worker. The second runs on each pull request.
+The validation worker needs the checkout, the snapshot and the same Roslyn compiler.
+For a managed `csc.dll`, put `dotnet` on the worker's path. You can also use a compiler executable.
+
+### Capture Inputs After A Successful Build
+
+Unity's Bee build system writes a response file for each assembly. Choose one set from the
+completed build and replace `example.dag` below with its actual directory. Capture while the
+Bee inputs and compiled outputs still exist. If you use [Library generations](./01-local-caching.mdx#library-generations),
+choose `retained` so the build leaves the Library in place.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity \
+  --capture-compiler-snapshot /mnt/compiler/client-linux \
+  --compile-response-dir Library/Bee/artifacts/example.dag \
+  --compile-scope client-linux
+```
+
+Keep the snapshot store outside the checkout and serialize writes to it. Use a distinct store
+and scope for each target, compiler version and profile. For example, keep a Linux client and a
+dedicated server separate when they use different defines. Interrupted captures leave the
+previous generation selected.
+
+:::caution Trusted inputs
+Analyzers and source generators can execute code. Keep the compiler, response files and workflow
+under trusted control. Give the pull request worker a read-only mount of the snapshot store
+and isolate its checkout from trusted builds.
+:::
+
+### Check Changed Sources
+
+Check out the proposed sources and run the following command on the validation worker.
+Use the same scope you chose at capture. Replace the example compiler path with your own.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity \
+  --compile-only --compile-changed \
+  --compiler-path /opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll \
+  --compiler-snapshot /mnt/compiler/client-linux \
+  --compile-scope client-linux \
+  --compile-report /tmp/compiler-report.json
+```
+
+For example, suppose `Gameplay` assigns `Core.Score` to an `int`. Changing the property to
+return a `string` can break `Gameplay` even when only `Core` changed. Include both in the snapshot
+so GameCI can check `Gameplay` against the newly compiled `Core` and catch the type mismatch.
+Coverage is limited to the assemblies captured.
+
+### Decide What Runs Next
+
+Give each job a unique, absolute `.json` path in an existing writable directory outside the
+checkout and snapshot store. Collect the report even when the command exits unsuccessfully.
+Your workflow decides when to schedule a full build. The check never starts Unity or a
+provider automatically.
+
+| Status      | CLI outcome | Next step                                                                           |
+| ----------- | ----------- | ----------------------------------------------------------------------------------- |
+| `PASS`      | Success     | The selected assemblies compiled.                                                   |
+| `UNCHANGED` | Success     | No compilation was needed.                                                          |
+| `FAIL`      | Failure     | Review the compiler diagnostics and fix the error.                                  |
+| `SKIP`      | Failure     | The check could not establish coverage. Inspect the reason and run Unity if needed. |
+
+### Limit The Work Per Check
+
+With `--compile-changed`, GameCI compares the contents of existing C# sources in `Assets` and
+`Packages` with the snapshot. It includes affected downstream assemblies and the dependencies
+they need. Use `--compile-assembly Core Gameplay` to name assemblies explicitly. Omit both options
+to check every captured assembly.
+
+| Option                      | Default | What it limits                                                |
+| --------------------------- | ------- | ------------------------------------------------------------- |
+| `--compile-max-sources`     | `32`    | Changed source files in a targeted check.                     |
+| `--compile-max-assemblies`  | `8`     | Assemblies in the expanded selection, including dependencies. |
+| `--compile-timeout-seconds` | `120`   | Shared time budget for a targeted check.                      |
+
+Recapture the snapshot after changing build options, defines, analyzer configuration or the
+assembly graph. Snapshots from an earlier preview need a fresh capture in version 3 format.
+
+## Use The Orchestrator API
+
+Use the version of `@game-ci/orchestrator` that matches your CLI build. A
+[provider or CI adapter](../05-configuration-and-plugins.mdx#orchestrator-built-in) can
+subscribe to compiler events and use the returned report to decide the next job.
+
+```ts
+import { runUnityCompileCheck, type CompilerHooks } from '@game-ci/orchestrator/cli-plugin';
+
+const hooks: CompilerHooks = {
+  onAssembly: (name) => console.log(`Checking ${name}`),
+  onDiagnostic: (line) => console.error(line),
+};
+
+const report = await runUnityCompileCheck(
+  {
+    projectPath: './my-unity-project',
+    compilerPath: '/opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll',
+    snapshot: '/mnt/compiler/client-linux',
+    scope: 'client-linux',
+    changedOnly: true,
+  },
+  hooks,
+);
+
+console.log(report.status, report.reason, report.completed);
+if (report.status !== 'PASS' && report.status !== 'UNCHANGED') {
+  process.exitCode = 1;
+}
+```
+
+Compare `report.assemblies` with `report.completed` to see where a check stopped. In the type
+mismatch example, GameCI selects `Core` and `Gameplay`, but only `Core` completes. Record
+`report.generation` alongside the commit under test to identify the snapshot used.
+
+## Check A Trusted Local Workspace
+
+If the original Library and all paths in its response files are available, you can run a
+one-off check without capturing a snapshot. Supply the response files in dependency order.
+
+```bash
+game-ci orchestrate ./my-unity-project --engine unity \
+  --compile-only \
+  --compiler-path /opt/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll \
+  --compile-response Library/Bee/artifacts/example.dag/Core.rsp \
+                     Library/Bee/artifacts/example.dag/Gameplay.rsp
+```
+
+Each response needs one argument per line, a DLL output and C# sources. Nested response files
+are unsupported. The check writes temporary outputs and leaves the original assemblies intact.

@@ -1,5 +1,5 @@
 ---
-description: 'Advanced game-ci orchestrate features for local builds: Library and LFS caching, middleware hooks, build retries and an engine launch wrapper.'
+description: 'Choose Unity Library and LFS cache settings, compiler checks, middleware, build retries and launch wrappers for GameCI jobs.'
 sidebar_position: 0
 sidebar_label: Why This Lives Here
 slug: /cli/orchestrate-advanced
@@ -7,12 +7,9 @@ slug: /cli/orchestrate-advanced
 
 # Orchestrate: Advanced Topics
 
-`game-ci build`, `game-ci test`, and `game-ci activate` stay deliberately thin: resolve the engine,
-set up the environment, run it once, activate/return a license when needed. That is a structural
-choice, not a temporary gap. It keeps the core command surface small enough to read in one sitting
-and safe to depend on.
-
-Everything on this page and its sub-pages is capability that goes beyond invoking the engine once:
+Start with the [Unity runner guide](../index.mdx#choose-a-unity-runner-setup) for the everyday
+build and test commands. Use these references to customize how jobs share data, recover from
+failures and interact with your infrastructure.
 
 - **[Local caching](/docs/cli/orchestrate-advanced/local-caching)** — persisting the Unity `Library`
   folder and Git LFS objects across runs on a self-hosted runner.
@@ -21,9 +18,10 @@ Everything on this page and its sub-pages is capability that goes beyond invokin
 - **[Build retry and recovery](/docs/cli/orchestrate-advanced/build-retry)** — opt-in
   classify/decide/retry recovery for known transient Unity build failures.
 - **[Engine launch wrapper](/docs/cli/orchestrate-advanced/launch-wrapper)** — wrapping the engine's
-  own process launch, not the whole build step.
+  own process launch, including serialization with a lock.
+- **[Unity compiler checks](./05-compiler-checks.mdx)** (preview) — check edits to existing C#
+  sources using inputs from a trusted Unity build.
 
-All of it lives under `game-ci orchestrate` (`--provider-strategy local` / `local-system`, unless
-noted otherwise) rather than on `build`/`test`/`activate`, because each one is a real behavior
-change or a standing infrastructure concern — the kind of thing you opt into deliberately for a
-specific runner or pipeline, not something every `game-ci build` invocation should carry implicitly.
+Start with the [local provider](../03-remote-builds.mdx#local-system) to run an orchestrated
+job on your own runner. See [Local Caching](./01-local-caching.mdx) to choose a transfer mode
+or try the optional Library generations preview.

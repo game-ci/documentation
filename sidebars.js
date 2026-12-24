@@ -16,6 +16,20 @@ module.exports = {
         { type: 'doc', id: 'github-cli/build', label: 'Engine Commands' },
         { type: 'doc', id: 'github-cli/remote-builds', label: 'Orchestrate' },
         {
+          type: 'category',
+          label: 'Orchestrate: Advanced Topics',
+          collapsible: true,
+          collapsed: true,
+          link: { type: 'doc', id: 'github-cli/orchestrate-advanced/overview' },
+          items: [
+            'github-cli/orchestrate-advanced/local-caching',
+            'github-cli/orchestrate-advanced/middleware',
+            'github-cli/orchestrate-advanced/build-retry',
+            'github-cli/orchestrate-advanced/launch-wrapper',
+            'github-cli/orchestrate-advanced/compiler-checks',
+          ],
+        },
+        {
           type: 'doc',
           id: 'github-cli/configuration-and-plugins',
           label: 'Configuration and Plugins',

@@ -7,13 +7,13 @@ slug: /cli/remote-builds
 
 # Orchestrated Jobs
 
-:::info Core stays lean — advanced capability lives here
-`game-ci build`, `game-ci test`, and `game-ci activate` are deliberately thin, engine-invocation
-wrappers and stay that way on purpose. Caching, retry/recovery, extensibility hooks, and wrapping
-the engine's own process launch are `orchestrate`'s job, not core's — see
-[Orchestrate: advanced topics](./04-orchestrate-advanced/00-overview.mdx) for [local caching](./04-orchestrate-advanced/01-local-caching.mdx),
-[middleware/hooks](./04-orchestrate-advanced/02-middleware.mdx), [build retry](./04-orchestrate-advanced/03-build-retry.mdx),
-and the [engine launch wrapper](./04-orchestrate-advanced/04-launch-wrapper.mdx).
+:::info Advanced topics
+See [Orchestrate: advanced topics](./04-orchestrate-advanced/00-overview.mdx) for
+[local caching](./04-orchestrate-advanced/01-local-caching.mdx),
+[middleware and hooks](./04-orchestrate-advanced/02-middleware.mdx),
+[build retry](./04-orchestrate-advanced/03-build-retry.mdx),
+[the engine launch wrapper](./04-orchestrate-advanced/04-launch-wrapper.mdx) and
+[Unity compiler checks](./04-orchestrate-advanced/05-compiler-checks.mdx) (preview).
 :::
 
 `game-ci orchestrate` schedules a provider-backed engine job. Providers can run standard builds, test
@@ -26,6 +26,10 @@ game-ci orchestrate [projectPath] --provider-strategy <strategy>
 `game-ci remote run` and `game-ci remote build` remain available as compatibility aliases, but new
 workflows should use `game-ci orchestrate` so the command name matches the provider-backed job
 model.
+
+Running on the same local worker? The [Library presets](./04-orchestrate-advanced/01-local-caching.mdx#library-generations)
+(preview) work with `local` and `local-system`. With `local-docker` and cloud providers,
+use the provider's existing storage options.
 
 The CLI owns the high-level command shape. Providers own infrastructure-specific options and job
 execution behavior.
@@ -126,6 +130,27 @@ surface lives:
   recovery for known-transient Unity build failures (`--enable-build-retry`).
 - **[Engine launch wrapper](./04-orchestrate-advanced/04-launch-wrapper.mdx)** — wrap the engine's own process
   launch, e.g. with a launch-serialization lock (`--engine-launch-wrapper`).
+
+### Reusing Local Submodule Commits (Preview)
+
+[game-ci/cli#376](https://github.com/game-ci/cli/pull/376) adds a standalone checkout step for Unity projects. Skip this step if your checkout action has already updated the submodules. It helps when two
+trusted workspaces on the same worker need the same commits and the second workspace still
+has an older checkout. Use separate, non-nested clones with their own `.git` directories.
+Pass the absolute path to the trusted parent. Both paths must point to repository roots.
+
+First check out the requested superproject revision in `./child` with recursive updates disabled.
+Then run these commands from the directory containing `child`.
+
+```bash
+game-ci orchestrate ./child --engine unity --seed-submodules-from /mnt/work/trusted-parent
+git -C ./child submodule update --init --recursive
+```
+
+The first command only prepares Git objects. It looks for initialized direct submodules where
+the parent submodule's HEAD matches the commit recorded in the child's index for that path.
+Look for `seeded` (copied locally), `present` (already available) and `skipped` in the log.
+The second command checks out the requested commits and handles missing and nested repositories.
+Keep your usual Git credentials available for that step. See [Local Caching](./04-orchestrate-advanced/01-local-caching.mdx) for Git LFS objects.
 
 ## AWS
 
