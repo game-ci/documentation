@@ -130,6 +130,34 @@ You can also set the engine explicitly when detection is not enough:
 game-ci build ./my-project --engine unity --engine-version 2022.3.20f1
 ```
 
+## Choose A Unity Runner Setup
+
+:::note Preview
+The Library presets and compiler checks require a CLI build containing
+[game-ci/cli#376](https://github.com/game-ci/cli/pull/376).
+:::
+
+**New worker for every job:** Keep the [standard build](./02-build.mdx#unity-commands).
+A local snapshot disappears with the machine. Use your CI service's persistent cache or your
+orchestrator provider's storage if you need imports on the next worker.
+
+**Same trusted worker and checkout:** Add one option. The first successful build saves
+the imported Library, including Bee and shader data. The next job can reuse it.
+
+```bash
+game-ci build ./my-unity-project --target-platform StandaloneLinux64 --library-cache-policy retained
+```
+
+**Dedicated worker with no later use for the working Library:** Choose
+[`rotate`](./04-orchestrate-advanced/01-local-caching.mdx#library-generations) to move the
+Library after a successful build. Use `retained` when another step still needs the files.
+
+**Checking edits to existing C# files:** Use a [trusted compiler snapshot](./04-orchestrate-advanced/05-compiler-checks.mdx)
+to check selected assemblies without Unity. Skip that extra check when building a player.
+
+Keep trusted builds and untrusted pull requests in separate workspaces with separate cache
+permissions. Leave the setting unset to keep existing behavior.
+
 ## Public CLI vs Orchestrator CLI
 
 | Use case                                        | Recommended entry point                               |
@@ -168,16 +196,15 @@ wrappers: resolve the engine, set up the environment, run the engine, activate/r
 when needed. They stay that way on purpose, so the core command surface is easy to read, easy to
 audit, and unlikely to change out from under you.
 
-Anything that goes beyond invoking the engine once — caching, retry/recovery, extensibility hooks,
-wrapping the engine's own process launch — belongs to `game-ci orchestrate` instead, not to core.
-See [Orchestrate](/docs/cli/remote-builds) and its
-[advanced topics](/docs/cli/orchestrate-advanced/local-caching) for that surface.
+Use [Orchestrate](/docs/cli/remote-builds) for provider-backed jobs. Its
+[advanced topics](/docs/cli/orchestrate-advanced) cover local caching, retry and recovery,
+middleware, launch wrappers and the Unity compiler checks preview.
 
 ## Next Steps
 
 - [Engine commands](/docs/cli/build) - run builds, tests, and custom engine methods
 - [Orchestrate](/docs/cli/remote-builds) - load provider plugins and run provider-backed jobs
-- [Orchestrate: advanced topics](/docs/cli/orchestrate-advanced/local-caching) - caching,
+- [Orchestrate: advanced topics](/docs/cli/orchestrate-advanced) - caching,
   middleware/hooks, build retry, and the engine launch wrapper
 - [Configuration and plugins](/docs/cli/configuration-and-plugins) - configure `.game-ci.yml` and
   plugins
