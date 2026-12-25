@@ -89,7 +89,10 @@
     "serialize-javascript@npm:^6.0.0": "7.1.5",
     "serialize-javascript@npm:^6.0.1": "7.1.5",
     "uuid@npm:^8.3.2": "14.0.0",
-    "websocket-driver@npm:^0.7.4": "0.8.3"
+    "websocket-driver@npm:^0.7.4": "0.8.3",
+    "css-what": "^8.1.0",
+    "domutils": "patch:domutils@npm%3A4.1.2#~/.yarn/patches/domutils-npm-4.1.2-b1323785d6.patch",
+    "parse5": "^8.1.1"
   },
   "browserslist": {
     "production": [
